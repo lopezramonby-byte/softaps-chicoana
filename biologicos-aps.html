@@ -1224,6 +1224,10 @@ window.render=function(){
     // ── Estado del período seleccionado ──
     if(!window._infPeriod)window._infPeriod='hoy';
     window.infSetPeriod=function(p){window._infPeriod=p;render();};
+    // ── Filtro por efector ──
+    if(window._infEfector===undefined)window._infEfector='';
+    window.infSetEfector=function(v){window._infEfector=v;render();};
+    const infEfKey=r=>(r.place||'—').split('—').slice(1).join('—').trim()||(r.place||'—');
     window.infExportExcel=function(){
       const rows=infGetRows();
       if(!rows.length)return alert('No hay movimientos en el período seleccionado.');
@@ -1236,7 +1240,7 @@ window.render=function(){
       a.download='informe_biologicos_'+new Date().toLocaleDateString('en-CA')+'.csv';
       a.click();
     };
-    const infGetRows=function(){
+    const infGetRows=function(sinFiltroEfector){
       const today=new Date().toLocaleDateString('en-CA');
       const p=window._infPeriod;
       let desde,hasta=today;
@@ -1252,10 +1256,40 @@ window.render=function(){
           rows.push({date:d.date,number:d.number||'—',type:d.type,category:d.category||'Biológicos',name:d.name||'—',lot:'',qty:d.qty,place:d.place||'—',person:d.person||'—',status:d.status||''});
         }
       });
-      return rows.sort((a,b)=>b.date.localeCompare(a.date)||b.number.localeCompare(a.number));
+      let out=rows.sort((a,b)=>b.date.localeCompare(a.date)||b.number.localeCompare(a.number));
+      if(!sinFiltroEfector&&window._infEfector)out=out.filter(r=>infEfKey(r)===window._infEfector);
+      return out;
     }
     // ── Calcular métricas ──
+    const efOpciones=[...new Set(infGetRows(true).filter(r=>r.type==='Nuevo Saliente'||r.type==='Retorno').map(infEfKey))];
+    if(window._infEfector&&!efOpciones.includes(window._infEfector))efOpciones.push(window._infEfector);
+    efOpciones.sort((a,b)=>a.localeCompare(b,'es'));
     const rows=infGetRows();
+    // Consolidado del efector elegido: entregado, retornado y neto por ítem
+    let consolidadoEf='';
+    if(window._infEfector){
+      const tabla=(cat,titulo,unidad)=>{
+        const m=new Map();
+        rows.filter(r=>(r.category||'Biológicos')===cat&&(r.type==='Nuevo Saliente'||r.type==='Retorno')).forEach(r=>{
+          const o=m.get(r.name)||{ent:0,ret:0};
+          if(r.type==='Nuevo Saliente')o.ent+=Number(r.qty)||0;else o.ret+=Number(r.qty)||0;
+          m.set(r.name,o);
+        });
+        if(!m.size)return'';
+        const lista=[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'es'));
+        const tE=lista.reduce((a,[,o])=>a+o.ent,0),tR=lista.reduce((a,[,o])=>a+o.ret,0);
+        return`<h2 style="font-size:17px;margin:14px 0 8px;color:#ccc">${titulo}</h2>
+        <div class="tablewrap"><table><thead><tr><th>Ítem</th><th>Entregado</th><th>Retornado</th><th>Neto (${unidad})</th></tr></thead><tbody>
+        ${lista.map(([n,o])=>`<tr><td>${esc(n)}</td><td>${o.ent}</td><td>${o.ret}</td><td><b>${o.ent-o.ret}</b></td></tr>`).join('')}
+        <tr><td><b>TOTAL</b></td><td><b>${tE}</b></td><td><b>${tR}</b></td><td><b>${tE-tR}</b></td></tr>
+        </tbody></table></div>`;
+      };
+      consolidadoEf=`<div style="background:#1e1e1e;border:1px solid #2f4f6a;border-radius:14px;padding:14px;margin-bottom:18px">
+        <h2 style="font-size:18px;margin:0 0 4px">Consolidado · ${esc(window._infEfector)}</h2>
+        <div class="muted" style="font-size:13px">Neto = entregado menos retornado en el período elegido.</div>
+        ${tabla('Biológicos','Biológicos','dosis')}${tabla('Descartables','Descartables','uds.')}
+      </div>`;
+    }
     const salientes=rows.filter(r=>r.type==='Nuevo Saliente');
     const retornos=rows.filter(r=>r.type==='Retorno');
     const totalDosis=salientes.reduce((a,r)=>a+r.qty,0);
@@ -1284,6 +1318,13 @@ window.render=function(){
         <button onclick="infSetPeriod('mes')" style="${btnStyle('mes')}">Este mes</button>
         <button onclick="infSetPeriod('todo')" style="${btnStyle('todo')}">Todo</button>
       </div>
+      <div style="margin-bottom:18px">
+        <select onchange="infSetEfector(this.value)" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;font-size:15px">
+          <option value="">Todos los efectores</option>
+          ${efOpciones.map(e=>`<option value="${esc(e)}" ${e===window._infEfector?'selected':''}>${esc(e)}</option>`).join('')}
+        </select>
+      </div>
+      ${consolidadoEf}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px">
         <div style="background:#1a2e3d;border:1px solid #2a5878;border-radius:14px;padding:16px;text-align:center">
           <div style="font-size:36px;font-weight:800;color:#4db8ff">${totalDosis}</div>
