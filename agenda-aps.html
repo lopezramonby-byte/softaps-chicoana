@@ -1345,9 +1345,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
         <thead>
           <tr>
             <th>Profesional</th>
-            <th>Turno</th>
-            <th style="min-width:110px;">Horario</th>
-            <th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th>
+            <th style="text-align:left;min-width:240px;">Franjas horarias</th>
           </tr>
         </thead>
         <tbody id="config-tbody"><!-- generado por JS --></tbody>
@@ -1393,24 +1391,26 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 // ── DATOS BASE ──
 const PROFS_BASE = [{"titulo": "Lic.", "nombre": "Zalazar, Natalia D.", "esp": "Obstetricia", "turno": "m"}, {"titulo": "Dr.", "nombre": "Soches López, Omar", "esp": "Clínica Médica", "turno": "m"}, {"titulo": "Dr.", "nombre": "Guedilla, Juan A.", "esp": "Clínica Médica", "turno": "t"}, {"titulo": "Dra.", "nombre": "Fernández, Dora M.", "esp": "Clínica Médica", "turno": "m"}, {"titulo": "Dr.", "nombre": "Fay, Pablo A.", "esp": "Clínica Médica", "turno": "t"}, {"titulo": "Dr.", "nombre": "Sangari Yañez, A. M.", "esp": "Clínica Médica", "turno": "g"}, {"titulo": "Dra.", "nombre": "Alcalde, Amarilys", "esp": "Clínica Médica", "turno": "t"}, {"titulo": "Lic.", "nombre": "Fernández, Constanza B.", "esp": "Psicología", "turno": "m"}, {"titulo": "Lic.", "nombre": "Torres, Rosario", "esp": "Psicología", "turno": "t"}, {"titulo": "Lic.", "nombre": "López, Débora A.", "esp": "Psicología", "turno": "m"}, {"titulo": "Dra.", "nombre": "Rodríguez, Claudia A.", "esp": "Odontología", "turno": "m"}, {"titulo": "Dr.", "nombre": "Angel Spiess, I. A.", "esp": "Odontología", "turno": "t"}, {"titulo": "Dra.", "nombre": "Tolay, Noelia A.", "esp": "Pediatría", "turno": "m"}, {"titulo": "Dra.", "nombre": "Rodríguez, Claudia P.", "esp": "Pediatría", "turno": "t"}, {"titulo": "Tec.", "nombre": "Montañez, David W.", "esp": "Radiología", "turno": "m"}, {"titulo": "Tec.", "nombre": "Reyes, Ariel R.", "esp": "Radiología", "turno": "t"}, {"titulo": "Dra.", "nombre": "López, Tatiana F.", "esp": "Laboratorio", "turno": "m"}, {"titulo": "Dra.", "nombre": "Ayon, Valeria A.", "esp": "Laboratorio", "turno": "t"}, {"titulo": "Dr.", "nombre": "Ivetich, Guillermo A.", "esp": "Neurología", "turno": "m"}, {"titulo": "Dr.", "nombre": "Flores Borja, C. F.", "esp": "Cardiología", "turno": "t"}, {"titulo": "Dr.", "nombre": "Vargas, Juan J.", "esp": "Ginecología", "turno": "m"}, {"titulo": "Dr.", "nombre": "Gutiérrez, Ricardo R.", "esp": "Emergencias", "turno": "g"}, {"titulo": "Dra.", "nombre": "Farfán, Mónica Y.", "esp": "Emergencias", "turno": "g"}];
 
-// Genera horario inicial por defecto (igual a la lógica Python)
+// Genera horario inicial por defecto — formato franjas múltiples
 function defaultSchedule(p, idx) {
+  var turno = p.turno || 'm';
+  var horario = turno === 'm' ? '07-13 hs' : (turno === 't' ? '13-20 hs' : '');
   var h = 0;
   for(var i=0;i<p.nombre.length;i++) h = ((h<<5)-h)+p.nombre.charCodeAt(i);
   h = Math.abs(h) & 0xFFFF;
   var dias = [];
   for(var i=0;i<6;i++){
-    if(p.turno==='g') dias.push((h+i)%3===0 ? 1 : 0);
-    else if(p.turno==='m') dias.push((h+i)%2===0 ? 1 : 0);
+    if(turno==='g') dias.push((h+i)%3===0 ? 1 : 0);
+    else if(turno==='m') dias.push((h+i)%2===0 ? 1 : 0);
     else dias.push((h+i)%2===1 ? 1 : 0);
   }
-  return {turno: p.turno, dias: dias, horario: ''};
+  return {franjas:[{horario:horario, turno:turno, dias:dias}]};
 }
 
 // Cargar config guardada o generar por defecto
 function loadConfig(){
   try{
-    var saved = localStorage.getItem('agenda_config_v1');
+    var saved = localStorage.getItem('agenda_config_v2');
     if(saved) return JSON.parse(saved);
   }catch(e){}
   var cfg = {};
@@ -1422,48 +1422,82 @@ function loadConfig(){
 
 var cfg = loadConfig();
 
-// ── BUILD TABLA CONFIG ──
+// ── BUILD TABLA CONFIG (franjas múltiples) ──
+var DIAS_LABEL = ['Lun','Mar','Mié','Jue','Vie','Sáb'];
+function renderFranjasProf(profIdx){
+  var c = cfg[profIdx] || defaultSchedule(PROFS_BASE[profIdx], profIdx);
+  if(!c.franjas||!c.franjas.length) c.franjas=[{horario:'',turno:'m',dias:[0,0,0,0,0,0]}];
+  var h='<div style="display:flex;flex-direction:column;gap:6px;" id="franjas-wrap-'+profIdx+'">';
+  c.franjas.forEach(function(fr,fi){
+    var diasHtml='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">';
+    DIAS_LABEL.forEach(function(d,di){
+      var chk=fr.dias&&fr.dias[di]?'checked':'';
+      diasHtml+='<label style="font-size:11px;display:flex;align-items:center;gap:2px;cursor:pointer;user-select:none;">'
+        +'<input type="checkbox" data-pidx="'+profIdx+'" data-fidx="'+fi+'" data-day="'+di+'" '+chk+' onchange="onFranjaDayChange(this)" style="cursor:pointer;">'
+        +d+'</label>';
+    });
+    diasHtml+='</div>';
+    var turnoSel='<select data-pidx="'+profIdx+'" data-fidx="'+fi+'" onchange="onFranjaTurnoChange(this)" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-family:DM Sans,sans-serif;background:white;">'
+      +'<option value="m"'+(fr.turno==='m'?' selected':'')+'>🌅 Mañana</option>'
+      +'<option value="t"'+(fr.turno==='t'?' selected':'')+'>🌤 Tarde</option>'
+      +'<option value="g"'+(fr.turno==='g'?' selected':'')+'>🚨 Emerg.</option>'
+      +'</select>';
+    var rmBtn=c.franjas.length>1?'<button onclick="removeFranja('+profIdx+','+fi+')" title="Quitar franja" style="border:none;background:none;color:#ef4444;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;">×</button>':'';
+    h+='<div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:9px;padding:7px 9px;">'
+      +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+      +turnoSel
+      +'<input type="text" data-pidx="'+profIdx+'" data-fidx="'+fi+'" value="'+(fr.horario||'')+'" placeholder="ej: 07-10 hs" onchange="onFranjaHorarioChange(this)" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-family:DM Sans,sans-serif;width:88px;">'
+      +rmBtn
+      +'</div>'
+      +diasHtml
+      +'</div>';
+  });
+  h+='<button onclick="addFranja('+profIdx+')" style="border:1.5px dashed #94a3b8;background:none;color:#475569;border-radius:8px;padding:4px 10px;font-size:11px;cursor:pointer;width:100%;">+ Agregar franja</button>'
+    +'</div>';
+  return h;
+}
 function buildConfigTable(){
   var tbody = document.getElementById('config-tbody');
   var rows = '';
   PROFS_BASE.forEach(function(p,i){
-    var c = cfg[i] || defaultSchedule(p,i);
-    var diasChk = '';
-    ['Lun','Mar','Mié','Jue','Vie','Sáb'].forEach(function(d,di){
-      diasChk += '<td style="text-align:center;"><input type="checkbox" class="cfg-day-chk" data-idx="'+i+'" data-day="'+di+'" '+(c.dias[di]?'checked':'')+' onchange="onDayChange(this)"></td>';
-    });
     rows += '<tr>'
-      +'<td><div class="cfg-name">'+p.titulo+' '+p.nombre+'</div><div class="cfg-esp">'+p.esp+'</div></td>'
-      +'<td><select class="cfg-turno-sel" data-idx="'+i+'" onchange="onTurnoChange(this)">'
-      +'<option value="m"'+(c.turno==='m'?' selected':'')+'style="background:#F0FDF4;">🌅 Mañana</option>'
-      +'<option value="t"'+(c.turno==='t'?' selected':'')+'style="background:#FFFBEB;">🌤 Tarde (desde 13 hs)</option>'
-      +'<option value="g"'+(c.turno==='g'?' selected':'')+'style="background:#FFF1F1;">🚨 Emergencias</option>'
-      +'</select></td>'
-      +'<td><input type="text" data-idx="'+i+'" value="'+(c.horario||'')+'" placeholder="ej: 8-12 hs" onchange="onHorarioChange(this)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 7px;font-size:11px;font-family:DM Sans,sans-serif;width:98px;box-sizing:border-box;"></td>'
-      +diasChk
+      +'<td style="vertical-align:top;padding-top:10px;"><div class="cfg-name">'+p.titulo+' '+p.nombre+'</div><div class="cfg-esp">'+p.esp+'</div></td>'
+      +'<td>'+renderFranjasProf(i)+'</td>'
       +'</tr>';
   });
   tbody.innerHTML = rows;
 }
-
-function onTurnoChange(sel){
-  var idx = parseInt(sel.dataset.idx);
-  if(!cfg[idx]) cfg[idx] = defaultSchedule(PROFS_BASE[idx],idx);
-  cfg[idx].turno = sel.value;
+function addFranja(profIdx){
+  if(!cfg[profIdx]) cfg[profIdx]=defaultSchedule(PROFS_BASE[profIdx],profIdx);
+  if(!cfg[profIdx].franjas) cfg[profIdx].franjas=[{horario:'',turno:'m',dias:[0,0,0,0,0,0]}];
+  cfg[profIdx].franjas.push({horario:'',turno:'m',dias:[0,0,0,0,0,0]});
+  var wrap=document.getElementById('franjas-wrap-'+profIdx);
+  if(wrap) wrap.parentNode.innerHTML=renderFranjasProf(profIdx);
 }
-function onHorarioChange(inp){
-  var idx = parseInt(inp.dataset.idx);
-  if(!cfg[idx]) cfg[idx] = defaultSchedule(PROFS_BASE[idx],idx);
-  cfg[idx].horario = inp.value.trim();
+function removeFranja(profIdx,franjaIdx){
+  if(!cfg[profIdx]||!cfg[profIdx].franjas) return;
+  cfg[profIdx].franjas.splice(franjaIdx,1);
+  var wrap=document.getElementById('franjas-wrap-'+profIdx);
+  if(wrap) wrap.parentNode.innerHTML=renderFranjasProf(profIdx);
 }
-function onDayChange(chk){
-  var idx = parseInt(chk.dataset.idx);
-  var day = parseInt(chk.dataset.day);
-  if(!cfg[idx]) cfg[idx] = defaultSchedule(PROFS_BASE[idx],idx);
-  cfg[idx].dias[day] = chk.checked ? 1 : 0;
+function onFranjaTurnoChange(sel){
+  var pi=parseInt(sel.dataset.pidx), fi=parseInt(sel.dataset.fidx);
+  if(!cfg[pi]) cfg[pi]=defaultSchedule(PROFS_BASE[pi],pi);
+  cfg[pi].franjas[fi].turno=sel.value;
+}
+function onFranjaHorarioChange(inp){
+  var pi=parseInt(inp.dataset.pidx), fi=parseInt(inp.dataset.fidx);
+  if(!cfg[pi]) cfg[pi]=defaultSchedule(PROFS_BASE[pi],pi);
+  cfg[pi].franjas[fi].horario=inp.value.trim();
+}
+function onFranjaDayChange(chk){
+  var pi=parseInt(chk.dataset.pidx), fi=parseInt(chk.dataset.fidx), di=parseInt(chk.dataset.day);
+  if(!cfg[pi]) cfg[pi]=defaultSchedule(PROFS_BASE[pi],pi);
+  if(!cfg[pi].franjas[fi].dias) cfg[pi].franjas[fi].dias=[0,0,0,0,0,0];
+  cfg[pi].franjas[fi].dias[di]=chk.checked?1:0;
 }
 function guardarConfig(){
-  try{localStorage.setItem('agenda_config_v1', JSON.stringify(cfg));}catch(e){}
+  try{localStorage.setItem('agenda_config_v2', JSON.stringify(cfg));}catch(e){}
   var ok = document.getElementById('cfg-ok');
   ok.style.display='block';
   setTimeout(function(){ok.style.display='none';}, 2500);
@@ -1472,28 +1506,33 @@ function guardarConfig(){
 function resetConfig(){
   if(!confirm('¿Restaurar horarios a los valores originales?')) return;
   PROFS_BASE.forEach(function(p,i){cfg[i]=defaultSchedule(p,i);});
-  try{localStorage.removeItem('agenda_config_v1');}catch(e){}
+  try{localStorage.removeItem('agenda_config_v2');}catch(e){}
   buildConfigTable();
   refreshTablasEsp();
 }
 
-// Actualiza las tablas de especialidad según config actual
+// Actualiza las tablas de especialidad según config actual (franjas)
 function refreshTablasEsp(){
-  var dias_label = ['M','T','G'];
   PROFS_BASE.forEach(function(p,i){
     var c = cfg[i] || defaultSchedule(p,i);
+    var franjas = c.franjas || [{horario:'',turno:p.turno||'m',dias:[0,0,0,0,0,0]}];
     var tr = document.querySelector('tr[data-pidx="'+i+'"]');
     if(!tr) return;
-    // actualizar color de fila
-    tr.className = c.turno==='m'?'row-m':(c.turno==='t'?'row-t':'row-g');
+    // color de fila: turno de la primera franja
+    var turno0 = franjas[0].turno || 'm';
+    tr.className = turno0==='m'?'row-m':(turno0==='t'?'row-t':'row-g');
     for(var di=0;di<6;di++){
       var td = tr.querySelector('td[data-col="'+di+'"]');
       if(!td) continue;
-      var active = c.dias[di];
       var chip = td.querySelector('.turn-chip');
-      if(active){
-        var cls = c.turno==='m'?'m':(c.turno==='t'?'t':'g');
-        var lbl = (c.horario&&c.horario!=='')?c.horario:(c.turno==='m'?'M':(c.turno==='t'?'T':'E'));
+      // buscar la primera franja activa ese día
+      var fa = null;
+      for(var fi=0;fi<franjas.length;fi++){
+        if(franjas[fi].dias && franjas[fi].dias[di]){ fa=franjas[fi]; break; }
+      }
+      if(fa){
+        var cls = fa.turno==='m'?'m':(fa.turno==='t'?'t':'g');
+        var lbl = (fa.horario&&fa.horario!=='')?fa.horario:(fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
         chip.className = 'turn-chip '+cls;
         chip.textContent = lbl;
       } else {
@@ -1642,44 +1681,85 @@ var PUESTOS_BASE = [
 ];
 
 function loadConfigPuestos(){
-  try{var s=localStorage.getItem('agenda_puestos_v1');if(s)return JSON.parse(s);}catch(e){}
+  try{var s=localStorage.getItem('agenda_puestos_v2');if(s)return JSON.parse(s);}catch(e){}
   var d={};
-  PUESTOS_BASE.forEach(function(p){d[p.id]={proxFecha:'',obs:''};});
+  PUESTOS_BASE.forEach(function(p){d[p.id]={proxFecha:'',profesionales:[]};});
   return d;
 }
 var cfgPuestos = loadConfigPuestos();
+function defaultPuesto(){return {proxFecha:'',profesionales:[]};}
 
+function renderProfsPuesto(pid){
+  var c=cfgPuestos[pid]||defaultPuesto();
+  var profs=c.profesionales||[];
+  var h='<div style="display:flex;flex-direction:column;gap:5px;" id="profs-wrap-'+pid+'">';
+  if(!profs.length) h+='<div style="color:#94a3b8;font-size:11px;font-style:italic;">Sin profesionales cargados</div>';
+  profs.forEach(function(pr,pi){
+    h+='<div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:9px;padding:6px 8px;">'
+      +'<div style="display:flex;align-items:center;gap:5px;">'
+      +'<input type="text" data-pid="'+pid+'" data-pi="'+pi+'" data-field="nombre" value="'+(pr.nombre||'')+'" placeholder="Nombre del profesional" onchange="onPuestoProf(this)" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-family:DM Sans,sans-serif;flex:1;min-width:0;">'
+      +'<button onclick="removePuestoProf(\''+pid+'\','+pi+')" title="Quitar" style="border:none;background:none;color:#ef4444;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;">×</button>'
+      +'</div>'
+      +'<div style="margin-top:4px;">'
+      +'<input type="text" data-pid="'+pid+'" data-pi="'+pi+'" data-field="horario" value="'+(pr.horario||'')+'" placeholder="Horario (ej: 08-12 hs)" onchange="onPuestoProf(this)" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-family:DM Sans,sans-serif;width:100%;box-sizing:border-box;">'
+      +'</div>'
+      +'</div>';
+  });
+  h+='<button onclick="addPuestoProf(\''+pid+'\')" style="border:1.5px dashed #94a3b8;background:none;color:#475569;border-radius:8px;padding:4px 10px;font-size:11px;cursor:pointer;width:100%;margin-top:2px;">+ Agregar profesional</button>'
+    +'</div>';
+  return h;
+}
 function buildConfigPuestosTable(){
   var tbody=document.getElementById('config-puestos-tbody');
   var frecColor={Semanal:'#DCFCE7',Quincenal:'#FEF3C7',Mensual:'#F1F5F9'};
   var frecText={Semanal:'#166534',Quincenal:'#92400E',Mensual:'#475569'};
   var rows='';
   PUESTOS_BASE.forEach(function(p){
-    var c=cfgPuestos[p.id]||{proxFecha:'',obs:''};
+    var c=cfgPuestos[p.id]||defaultPuesto();
     rows+='<tr>'
       +'<td><div class="cfg-name">'+p.nombre+'</div><div class="cfg-esp">Base: '+p.diasBase+'</div></td>'
       +'<td style="text-align:center;"><span style="background:'+frecColor[p.frec]+';color:'+frecText[p.frec]+';padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;">'+p.frec+'</span></td>'
-      +'<td><input type="date" data-pid="'+p.id+'" data-field="proxFecha" value="'+c.proxFecha+'" onchange="onPuestoFieldChange(this)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 8px;font-size:12px;font-family:DM Sans,sans-serif;width:100%;"></td>'
-      +'<td><textarea data-pid="'+p.id+'" data-field="obs" onchange="onPuestoFieldChange(this)" rows="2" placeholder="Profesionales que atienden (uno por línea)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 8px;font-size:12px;font-family:DM Sans,sans-serif;width:100%;resize:vertical;">'+c.obs+'</textarea></td>'
+      +'<td><input type="date" data-pid="'+p.id+'" value="'+(c.proxFecha||'')+'" onchange="onPuestoFecha(this)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 8px;font-size:12px;font-family:DM Sans,sans-serif;width:100%;"></td>'
+      +'<td>'+renderProfsPuesto(p.id)+'</td>'
       +'</tr>';
   });
   tbody.innerHTML=rows;
 }
-function onPuestoFieldChange(el){
-  var pid=el.dataset.pid, field=el.dataset.field;
-  if(!cfgPuestos[pid])cfgPuestos[pid]={proxFecha:'',obs:''};
-  cfgPuestos[pid][field]=el.value;
+function onPuestoFecha(el){
+  var pid=el.dataset.pid;
+  if(!cfgPuestos[pid]) cfgPuestos[pid]=defaultPuesto();
+  cfgPuestos[pid].proxFecha=el.value;
+}
+function onPuestoProf(el){
+  var pid=el.dataset.pid, pi=parseInt(el.dataset.pi), field=el.dataset.field;
+  if(!cfgPuestos[pid]) cfgPuestos[pid]=defaultPuesto();
+  if(!cfgPuestos[pid].profesionales) cfgPuestos[pid].profesionales=[];
+  if(!cfgPuestos[pid].profesionales[pi]) cfgPuestos[pid].profesionales[pi]={nombre:'',horario:''};
+  cfgPuestos[pid].profesionales[pi][field]=el.value;
+}
+function addPuestoProf(pid){
+  if(!cfgPuestos[pid]) cfgPuestos[pid]=defaultPuesto();
+  if(!cfgPuestos[pid].profesionales) cfgPuestos[pid].profesionales=[];
+  cfgPuestos[pid].profesionales.push({nombre:'',horario:''});
+  var wrap=document.getElementById('profs-wrap-'+pid);
+  if(wrap) wrap.parentNode.innerHTML=renderProfsPuesto(pid);
+}
+function removePuestoProf(pid,pi){
+  if(!cfgPuestos[pid]||!cfgPuestos[pid].profesionales) return;
+  cfgPuestos[pid].profesionales.splice(pi,1);
+  var wrap=document.getElementById('profs-wrap-'+pid);
+  if(wrap) wrap.parentNode.innerHTML=renderProfsPuesto(pid);
 }
 function guardarConfigPuestos(){
-  try{localStorage.setItem('agenda_puestos_v1',JSON.stringify(cfgPuestos));}catch(e){}
+  try{localStorage.setItem('agenda_puestos_v2',JSON.stringify(cfgPuestos));}catch(e){}
   var ok=document.getElementById('cfg-puestos-ok');
   ok.style.display='block';
   setTimeout(function(){ok.style.display='none';},2500);
 }
 function resetConfigPuestos(){
-  if(!confirm('¿Restaurar fechas a los valores vacíos?'))return;
-  PUESTOS_BASE.forEach(function(p){cfgPuestos[p.id]={proxFecha:'',obs:''};});
-  try{localStorage.removeItem('agenda_puestos_v1');}catch(e){}
+  if(!confirm('¿Restaurar a valores vacíos?'))return;
+  PUESTOS_BASE.forEach(function(p){cfgPuestos[p.id]=defaultPuesto();});
+  try{localStorage.removeItem('agenda_puestos_v2');}catch(e){}
   buildConfigPuestosTable();
 }
 
