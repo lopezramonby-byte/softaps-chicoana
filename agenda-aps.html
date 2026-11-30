@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Consultorios · Hospital Dr. Rafael Villagrán v2</title>
+<title>Consultorios · Hospital Dr. Rafael Villagrán</title>
 <link rel="manifest" id="pwa-manifest">
 <meta name="theme-color" content="#0D7A6E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px;gap:16px;}
+body{font-family:'DM Sans',sans-serif;background:#0f172a;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px;gap:16px;}
 
 /* LOGIN */
 .login-overlay{position:fixed;inset:0;background:rgba(15,23,42,.97);display:none;align-items:center;justify-content:center;z-index:9999;}
@@ -26,15 +26,15 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .login-sub{font-size:12px;color:#64748b;margin-bottom:28px;text-align:center;}
 .login-field{width:100%;margin-bottom:14px;}
 .login-field label{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;}
-.login-field input{width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:DM Sans,sans-serif;color:#1e293b;outline:none;transition:.2s;}
+.login-field input{width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:'DM Sans',sans-serif;color:#1e293b;outline:none;transition:.2s;}
 .login-field input:focus{border-color:#0D7A6E;box-shadow:0 0 0 3px rgba(13,122,110,.12);}
-.login-btn{width:100%;background:#0D7A6E;color:white;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;font-family:DM Sans,sans-serif;cursor:pointer;margin-top:4px;transition:.2s;}
+.login-btn{width:100%;background:#0D7A6E;color:white;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:4px;transition:.2s;}
 .login-btn:hover{background:#0a6058;}
 .login-error{color:#E05A5A;font-size:12px;font-weight:600;margin-top:8px;display:none;text-align:center;}
 
 /* DEMO BAR */
 .demo-bar{display:flex;gap:12px;background:rgba(255,255,255,.08);border-radius:20px;padding:6px;}
-.demo-btn{padding:8px 20px;border-radius:14px;border:none;cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;color:#94a3b8;background:transparent;transition:.2s;}
+.demo-btn{padding:8px 20px;border-radius:14px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:#94a3b8;background:transparent;transition:.2s;}
 .demo-btn.active{background:#0D7A6E;color:white;box-shadow:0 2px 8px rgba(13,122,110,.5);}
 .vista{display:none;} .vista.activa{display:block;width:100%;max-width:900px;}
 
@@ -219,9 +219,9 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .config-header-banner h3{font-size:16px;font-weight:700;color:white;margin-bottom:2px;}
 .config-header-banner p{font-size:11px;color:rgba(255,255,255,.75);}
 .config-save-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
-.config-save-btn{background:#0D7A6E;color:white;border:none;border-radius:10px;padding:9px 20px;font-size:12px;font-weight:700;cursor:pointer;font-family:DM Sans,sans-serif;transition:.2s;}
+.config-save-btn{background:#0D7A6E;color:white;border:none;border-radius:10px;padding:9px 20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;}
 .config-save-btn:hover{background:#0a6058;}
-.config-reset-btn{background:#f1f5f9;color:#64748b;border:none;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;}
+.config-reset-btn{background:#f1f5f9;color:#64748b;border:none;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
 .config-save-ok{font-size:12px;color:#0D7A6E;font-weight:700;display:none;}
 .config-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;font-size:11px;}
 .config-table thead th{background:#1e293b;color:rgba(255,255,255,.85);font-size:9px;font-weight:700;letter-spacing:.5px;padding:10px 8px;text-align:center;text-transform:uppercase;}
@@ -234,7 +234,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .config-table td:first-child{padding-left:12px;}
 .cfg-name{font-size:11px;font-weight:700;color:#1e293b;}
 .cfg-esp{font-size:9px;color:#94a3b8;}
-.cfg-turno-sel{border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 7px;font-size:11px;font-family:DM Sans,sans-serif;color:#1e293b;background:white;cursor:pointer;width:100%;}
+.cfg-turno-sel{border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 7px;font-size:11px;font-family:'DM Sans',sans-serif;color:#1e293b;background:white;cursor:pointer;width:100%;}
 .cfg-turno-sel:focus{outline:none;border-color:#0D7A6E;}
 .cfg-day-chk{width:16px;height:16px;cursor:pointer;accent-color:#0D7A6E;}
 </style>
@@ -335,8 +335,8 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
       <div class="ent-ico"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjIyIiByPSIxNiIgZmlsbD0iI0Y1Q0JBNyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cGF0aCBkPSJNMzUgMjAgUTM1IDYgNTAgNiBRNjUgNiA2NSAyMCIgZmlsbD0iIzVhNjE3MCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cmVjdCB4PSI0NSIgeT0iMzYiIHdpZHRoPSIxMCIgaGVpZ2h0PSI4IiByeD0iMyIgZmlsbD0iI0Y1Q0JBNyIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8cGF0aCBkPSJNMjggNDYgUTI2IDY4IDI4IDg2IEw0MCA4NiBMNDAgNjggUTQyIDYwIDUwIDYwIFE1OCA2MCA2MCA2OCBMNjAgODYgTDcyIDg2IFE3NCA2OCA3MiA0NiBRNjIgMzggNTAgMzggUTM4IDM4IDI4IDQ2WiIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTUwIDQyIEw0NCA2MCBMNTAgNTggTDU2IDYwIFoiIGZpbGw9IiM1QkI4RDQiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHJlY3QgeD0iNTgiIHk9IjUyIiB3aWR0aD0iMTAiIGhlaWdodD0iMTIiIHJ4PSIzIiBmaWxsPSIjRThGNEZEIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxsaW5lIHgxPSI2MyIgeTE9IjUyIiB4Mj0iNjMiIHkyPSI2NCIgc3Ryb2tlPSIjRTA1QTVBIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTQ0IDU0IFEzNiA2NiA0MCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWE2MTcwIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iNDAiIGN5PSI3OCIgcj0iNiIgZmlsbD0iIzVhNjE3MCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8ZWxsaXBzZSBjeD0iMzYiIGN5PSI4OCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjNWE2MTcwIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxlbGxpcHNlIGN4PSI2NCIgY3k9Ijg4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiM1YTYxNzAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+Cjwvc3ZnPg==" alt="Medicina General"></div>
       <span>Medicina General</span>
       <span class='puesto-badge'>9 puestos</span>
-    </div>
-  </div>
+    </div></div>
+      </div>
       <div id="esp-detail" style="display:none;">
         <div class="esp-detail-header">
           <button class="esp-detail-back" onclick="closeEsp()">←</button>
@@ -510,7 +510,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
         <div class="mc-turnos"><span class="mc-t g"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iIzJEMjA2MCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjciLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSIyMiIgcng9IjgiIHJ5PSIxMiIgZmlsbD0iI0Y1Qzg0MiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjUiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjEwIiByPSI1IiBmaWxsPSIjRjVDODQyIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iNSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTIiIHI9IjQiIGZpbGw9IndoaXRlIi8+PGxpbmUgeDE9IjUwIiB5MT0iNTIiIHgyPSI1MCIgeTI9IjM0IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI1MCIgeTE9IjUyIiB4Mj0iNjIiIHkyPSI1OCIgc3Ryb2tlPSIjRjVDODQyIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="">24 hs</span></div>
       </div></div></div>
       </div>
-      <div class="safesa-banner" id="safesa-home"><div class="safesa-ico">🕐</div><div class="safesa-text"><h4>Solicitud de turnos — Presencial</h4><p>1.° turno: 07:00 hs · 2.° turno: 11:00 hs</p></div></div>
+      <div class="safesa-banner" id="safesa-home"><div class="safesa-ico">📋</div><div class="safesa-text"><h4>Solicitud de turnos</h4><p>Los turnos se solicitan de manera presencial en los siguientes horarios 07 am y segundo turno 11 am</p></div></div>
     </div>
     <div class="tab-content" id="tab-hoy">
       <div class="section-title">Profesionales que atienden hoy</div>
@@ -635,7 +635,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
         <div class="mc-esp">Cardiología</div>
         <div class="mc-turnos"><span class="mc-t t"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMTQgNjAgUTE0IDM1IDUwIDM1IFE4NiAzNSA4NiA2MFoiIGZpbGw9IiNGNUM4NDIiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGxpbmUgeDE9IjEwIiB5MT0iNjgiIHgyPSI5MCIgeTI9IjY4IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjUwIiB5MT0iMTAiIHgyPSI1MCIgeTI9IjIyIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjEyIiB5MT0iMjgiIHgyPSIyMCIgeTI9IjM2IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9Ijg4IiB5MT0iMjgiIHgyPSI4MCIgeTI9IjM2IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" alt="">13–17 hs</span></div>
       </div></div></div>
-      <div class="safesa-banner"><div class="safesa-ico">🕐</div><div class="safesa-text"><h4>Solicitud de turnos — Presencial</h4><p>1.° turno: 07:00 hs · 2.° turno: 11:00 hs</p></div></div>
+      <div class="safesa-banner"><div class="safesa-ico">📋</div><div class="safesa-text"><h4>¿Necesitás turno?</h4><p>Gestioná en SAFESA o en el hospital.</p></div><button class="safesa-btn">SAFESA</button></div>
     </div>
     <div class="tab-content" id="tab-semana">
       <div class="section-title">Agenda de la semana</div>
@@ -1046,10 +1046,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
     <!-- PANEL PUESTOS -->
     <div class="prof-panel" id="pprof-puestos">
       <div id="puestos-home-view">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
         <div class="prof-section-title">Puestos de Salud</div>
-        <button class="config-save-btn" onclick="showProf('config-puestos',null)" style="font-size:11px;padding:7px 14px;">&#9881; Programar fechas</button>
-        </div>
         <div class="prof-section-sub">Área Operativa XXXIII · Zona Oeste · 1 Centro + 8 Puestos Sanitarios</div>
         <div class="puestos-home-intro"><div style="font-size:28px;">🏘</div><div><h3>Atención Itinerante · Medicina General</h3><p>Seleccioná un puesto en el panel izquierdo para ver su equipo y diagrama</p></div></div>
         <div class="puestos-leyenda">
@@ -1340,36 +1337,6 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
         <tbody id="config-tbody"><!-- generado por JS --></tbody>
       </table>
     </div>
-
-    <!-- PANEL CONFIGURACIÓN PUESTOS -->
-    <div class="prof-panel" id="pprof-config-puestos">
-      <div class="config-header-banner" style="background:linear-gradient(135deg,#78350F,#92400E);">
-        <div style="font-size:32px;">📅</div>
-        <div>
-          <h3>Programar fechas de visita</h3>
-          <p>Editá las próximas fechas de atención en cada puesto sanitario</p>
-        </div>
-      </div>
-      <div class="config-save-bar">
-        <div>
-          <button class="config-save-btn" onclick="guardarConfigPuestos()" style="background:#92400E;">💾 Guardar fechas</button>
-          <button class="config-reset-btn" onclick="resetConfigPuestos()">↺ Limpiar</button>
-        </div>
-        <div class="config-save-ok" id="cfg-puestos-ok">✓ Fechas guardadas</div>
-      </div>
-      <table class="config-table">
-        <thead><tr>
-          <th style="text-align:left;padding-left:12px;">Puesto</th>
-          <th>Frecuencia</th>
-          <th>Próxima fecha</th>
-          <th>Observación</th>
-        </tr></thead>
-        <tbody id="config-puestos-tbody"></tbody>
-      </table>
-      <div style="background:#FEF3C7;border-radius:12px;padding:12px 16px;margin-top:16px;font-size:11px;color:#92400E;font-weight:600;">
-        ℹ️ Las fechas se guardan localmente en este dispositivo.
-      </div>
-    </div>
   </div>
 </div>
 </div>
@@ -1572,7 +1539,7 @@ function showProf(id,clickedEl){
   // sidebar: config usa mismo sb-equipo
   var esConfig = id==='config'||id==='equipo'||id==='guardias';
   document.getElementById('sb-equipo').style.display = esConfig ? 'block' : 'none';
-  document.getElementById('sb-puestos').style.display = (id==='puestos'||id==='config-puestos') ? 'block' : 'none';
+  document.getElementById('sb-puestos').style.display = id==='puestos' ? 'block' : 'none';
   // limpiar selección esp-link si no es equipo
   if(id!=='equipo'){
     document.querySelectorAll('.esp-link').forEach(function(l){l.classList.remove('on');});
@@ -1587,7 +1554,6 @@ function showProf(id,clickedEl){
   }
   if(id==='puestos') showPuestosHome(null);
   if(id==='config') buildConfigTable();
-  if(id==='config-puestos') buildConfigPuestosTable();
 }
 function showPuestosHome(el){
   document.getElementById('puestos-home-view').style.display='block';
@@ -1603,57 +1569,6 @@ function selectPuesto(id,el){
   el.classList.add('on');
   document.querySelectorAll('.prof-panel').forEach(function(p){p.classList.remove('show');});
   document.getElementById('pprof-puestos').classList.add('show');
-}
-
-
-// ── CONFIG PUESTOS ──
-var PUESTOS_BASE=[
-  {id:"tipal",     nombre:"Centro de Salud El Tipal",         frec:"Semanal",   base:"Lunes"},
-  {id:"moras",     nombre:"Puesto Las Moras",                 frec:"Quincenal", base:"1.° y 3.° martes"},
-  {id:"chivilme",  nombre:"Puesto Chivilme",                  frec:"Mensual",   base:"2.° miércoles"},
-  {id:"pulares",   nombre:"Puesto Pulares",                   frec:"Mensual",   base:"1.° jueves"},
-  {id:"bellavista",nombre:"Puesto Bella Vista",               frec:"Quincenal", base:"2.° y 4.° jueves"},
-  {id:"potrero",   nombre:"Puesto Potrero de Díaz",           frec:"Mensual",   base:"3.° viernes"},
-  {id:"escoipe",   nombre:"Puesto San Fernando de Escoipe",   frec:"Quincenal", base:"2.° y 4.° lunes"},
-  {id:"zanjas",    nombre:"Puesto Las Zanjas",                frec:"Mensual",   base:"4.° martes"},
-  {id:"aguanegra", nombre:"Puesto Agua Negra",                frec:"Mensual",   base:"4.° miércoles"},
-];
-function loadCfgPuestos(){
-  try{var s=localStorage.getItem('agenda_puestos_v1');if(s)return JSON.parse(s);}catch(e){}
-  var d={};PUESTOS_BASE.forEach(function(p){d[p.id]={proxFecha:'',obs:''};});return d;
-}
-var cfgPuestos=loadCfgPuestos();
-function buildConfigPuestosTable(){
-  var tbody=document.getElementById('config-puestos-tbody');
-  var fBg={Semanal:'#DCFCE7',Quincenal:'#FEF3C7',Mensual:'#F1F5F9'};
-  var fTx={Semanal:'#166534',Quincenal:'#92400E',Mensual:'#475569'};
-  var rows='';
-  PUESTOS_BASE.forEach(function(p){
-    var c=cfgPuestos[p.id]||{proxFecha:'',obs:''};
-    rows+='<tr>'
-      +'<td><div class="cfg-name">'+p.nombre+'</div><div class="cfg-esp">Base: '+p.base+'</div></td>'
-      +'<td style="text-align:center;"><span style="background:'+fBg[p.frec]+';color:'+fTx[p.frec]+';padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;">'+p.frec+'</span></td>'
-      +'<td><input type="date" data-pid="'+p.id+'" data-field="proxFecha" value="'+c.proxFecha+'" onchange="onPFChange(this)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 8px;font-size:12px;width:100%;font-family:DM Sans,sans-serif;"></td>'
-      +'<td><input type="text" data-pid="'+p.id+'" data-field="obs" value="'+c.obs.replace(/"/g,"&quot;")+'" placeholder="Notas..." onchange="onPFChange(this)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 8px;font-size:12px;width:100%;font-family:DM Sans,sans-serif;"></td>'
-      +'</tr>';
-  });
-  tbody.innerHTML=rows;
-}
-function onPFChange(el){
-  var pid=el.dataset.pid,field=el.dataset.field;
-  if(!cfgPuestos[pid])cfgPuestos[pid]={proxFecha:'',obs:''};
-  cfgPuestos[pid][field]=el.value;
-}
-function guardarConfigPuestos(){
-  try{localStorage.setItem('agenda_puestos_v1',JSON.stringify(cfgPuestos));}catch(e){}
-  var ok=document.getElementById('cfg-puestos-ok');
-  ok.style.display='block';setTimeout(function(){ok.style.display='none';},2500);
-}
-function resetConfigPuestos(){
-  if(!confirm('¿Limpiar todas las fechas?'))return;
-  PUESTOS_BASE.forEach(function(p){cfgPuestos[p.id]={proxFecha:'',obs:''};});
-  try{localStorage.removeItem('agenda_puestos_v1');}catch(e){}
-  buildConfigPuestosTable();
 }
 
 // Init
@@ -1696,7 +1611,7 @@ refreshTablasEsp();
 // ── PWA: service worker (cache-first, offline OK) ──────────────
 if('serviceWorker' in navigator){
   var swCode=[
-    "const CACHE='consultorios-hv-v2';",
+    "const CACHE='consultorios-hv-v1';",
     "const ME=self.location.href.replace('/sw-consultorios.js','').replace(/\\?.*$/,'');",
     "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll([ME])));});",
     "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});",
