@@ -1696,7 +1696,7 @@ refreshTablasEsp();
 // ── PWA: service worker (cache-first, offline OK) ──────────────
 if('serviceWorker' in navigator){
   var swCode=[
-    "const CACHE='consultorios-hv-v1';",
+    "const CACHE='consultorios-hv-v2';",
     "const ME=self.location.href.replace('/sw-consultorios.js','').replace(/\\?.*$/,'');",
     "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll([ME])));});",
     "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});",
