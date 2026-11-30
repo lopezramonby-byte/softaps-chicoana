@@ -147,7 +147,18 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .prof-name-role p:first-child{font-size:12px;font-weight:700;color:white;text-align:right;}
 .prof-name-role p:last-child{font-size:10px;color:#F5C842;text-align:right;font-weight:700;}
 .prof-body{display:flex;min-height:620px;}
-.prof-sidebar{width:220px;flex-shrink:0;background:#f8fafc;border-right:1px solid #e2e8f0;padding:16px 0;overflow-y:auto;max-height:620px;}
+.prof-sidebar{width:220px;flex-shrink:0;background:#f8fafc;border-right:1px solid #e2e8f0;padding:16px 0;overflow-y:auto;max-height:620px;transition:width .22s ease,padding .22s ease;overflow-x:hidden;}
+.prof-sidebar.collapsed{width:0;padding:0;border-right:none;}
+.sb-toggle-btn{display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:10;background:#0D7A6E;color:white;border:none;border-radius:0 8px 8px 0;padding:10px 7px;cursor:pointer;font-size:16px;line-height:1;box-shadow:2px 0 6px rgba(0,0,0,.15);}
+.sb-toggle-btn.shifted{left:220px;transition:left .22s ease;}
+@media(max-width:600px){
+  .prof-body{position:relative;}
+  .prof-sidebar{position:absolute;top:0;left:0;height:100%;z-index:20;max-height:none;box-shadow:2px 0 12px rgba(0,0,0,.12);}
+  .prof-sidebar.collapsed{width:0;padding:0;box-shadow:none;}
+  .sb-toggle-btn{display:flex;align-items:center;justify-content:center;}
+  .sb-toggle-btn.shifted{left:220px;}
+  .prof-main{margin-left:0;}
+}
 .sidebar-sec{padding:0 12px;margin-bottom:14px;}
 .sidebar-sec-title{font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;padding-left:4px;}
 .sidebar-link{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:9px;cursor:pointer;font-size:11px;font-weight:600;color:#64748b;transition:.2s;margin-bottom:1px;justify-content:space-between;}
@@ -752,6 +763,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
     </div>
   </div>
   <div class="prof-body">
+    <button class="sb-toggle-btn shifted" id="sb-toggle" onclick="toggleSidebar()" title="Menú" aria-label="Abrir/cerrar menú">☰</button>
     <div class="prof-sidebar" id="prof-sidebar">
       <!-- sidebar equipo -->
       <div id="sb-equipo">
@@ -1592,6 +1604,20 @@ function switchTab(id,navEl){
   if(id==='servicios') closeEsp();
 }
 function toggleDay(el){el.classList.toggle('open');}
+function toggleSidebar(){
+  var sb=document.getElementById('prof-sidebar');
+  var btn=document.getElementById('sb-toggle');
+  var open=!sb.classList.contains('collapsed');
+  if(open){
+    sb.classList.add('collapsed');
+    btn.classList.remove('shifted');
+    btn.textContent='☰';
+  } else {
+    sb.classList.remove('collapsed');
+    btn.classList.add('shifted');
+    btn.textContent='✕';
+  }
+}
 function goEsp(id,tile){
   document.querySelectorAll('.esp-nav-tile').forEach(function(t){t.classList.remove('sel');});
   tile.classList.add('sel');
@@ -1614,6 +1640,11 @@ function closeEsp(){
   document.querySelectorAll('.esp-nav-tile').forEach(function(t){t.classList.remove('sel');});
 }
 function selectEspProf(id,el){
+  if(window.innerWidth<=600){
+    var sb=document.getElementById('prof-sidebar');
+    var btn=document.getElementById('sb-toggle');
+    if(sb&&!sb.classList.contains('collapsed')){sb.classList.add('collapsed');if(btn){btn.classList.remove('shifted');btn.textContent='☰';}}
+  }
   document.getElementById('equipo-home-msg').style.display='none';
   document.querySelectorAll('.esp-prof-panel').forEach(function(p){p.style.display='none';});
   document.getElementById('espprof-'+id).style.display='block';
@@ -1625,6 +1656,12 @@ function selectEspProf(id,el){
   document.querySelectorAll('.prof-nav-item')[0].classList.add('on');
 }
 function showProf(id,clickedEl){
+  // cerrar sidebar en móvil al seleccionar
+  if(window.innerWidth<=600){
+    var sb=document.getElementById('prof-sidebar');
+    var btn=document.getElementById('sb-toggle');
+    if(sb&&!sb.classList.contains('collapsed')){sb.classList.add('collapsed');if(btn){btn.classList.remove('shifted');btn.textContent='☰';}}
+  }
   document.querySelectorAll('.prof-panel').forEach(function(p){p.classList.remove('show');});
   document.getElementById('pprof-'+id).classList.add('show');
   document.querySelectorAll('.prof-nav-item').forEach(function(n){n.classList.remove('on');});
@@ -1657,6 +1694,11 @@ function showPuestosHome(el){
   if(el) el.classList.add('on');
 }
 function selectPuesto(id,el){
+  if(window.innerWidth<=600){
+    var sb=document.getElementById('prof-sidebar');
+    var btn=document.getElementById('sb-toggle');
+    if(sb&&!sb.classList.contains('collapsed')){sb.classList.add('collapsed');if(btn){btn.classList.remove('shifted');btn.textContent='☰';}}
+  }
   document.getElementById('puestos-home-view').style.display='none';
   document.querySelectorAll('.puesto-detail-panel').forEach(function(p){p.style.display='none';});
   document.getElementById('detalle-'+id).style.display='block';
