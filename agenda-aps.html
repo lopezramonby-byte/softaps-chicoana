@@ -1346,6 +1346,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
           <tr>
             <th>Profesional</th>
             <th>Turno</th>
+            <th style="min-width:110px;">Horario</th>
             <th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th>
           </tr>
         </thead>
@@ -1403,7 +1404,7 @@ function defaultSchedule(p, idx) {
     else if(p.turno==='m') dias.push((h+i)%2===0 ? 1 : 0);
     else dias.push((h+i)%2===1 ? 1 : 0);
   }
-  return {turno: p.turno, dias: dias};
+  return {turno: p.turno, dias: dias, horario: ''};
 }
 
 // Cargar config guardada o generar por defecto
@@ -1438,6 +1439,7 @@ function buildConfigTable(){
       +'<option value="t"'+(c.turno==='t'?' selected':'')+'style="background:#FFFBEB;">🌤 Tarde (desde 13 hs)</option>'
       +'<option value="g"'+(c.turno==='g'?' selected':'')+'style="background:#FFF1F1;">🚨 Emergencias</option>'
       +'</select></td>'
+      +'<td><input type="text" data-idx="'+i+'" value="'+(c.horario||'')+'" placeholder="ej: 8-12 hs" onchange="onHorarioChange(this)" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 7px;font-size:11px;font-family:DM Sans,sans-serif;width:98px;box-sizing:border-box;"></td>'
       +diasChk
       +'</tr>';
   });
@@ -1448,6 +1450,11 @@ function onTurnoChange(sel){
   var idx = parseInt(sel.dataset.idx);
   if(!cfg[idx]) cfg[idx] = defaultSchedule(PROFS_BASE[idx],idx);
   cfg[idx].turno = sel.value;
+}
+function onHorarioChange(inp){
+  var idx = parseInt(inp.dataset.idx);
+  if(!cfg[idx]) cfg[idx] = defaultSchedule(PROFS_BASE[idx],idx);
+  cfg[idx].horario = inp.value.trim();
 }
 function onDayChange(chk){
   var idx = parseInt(chk.dataset.idx);
@@ -1486,7 +1493,7 @@ function refreshTablasEsp(){
       var chip = td.querySelector('.turn-chip');
       if(active){
         var cls = c.turno==='m'?'m':(c.turno==='t'?'t':'g');
-        var lbl = c.turno==='m'?'M':(c.turno==='t'?'T':'G');
+        var lbl = (c.horario&&c.horario!=='')?c.horario:(c.turno==='m'?'M':(c.turno==='t'?'T':'E'));
         chip.className = 'turn-chip '+cls;
         chip.textContent = lbl;
       } else {
