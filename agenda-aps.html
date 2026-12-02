@@ -201,7 +201,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .col-ava img{width:100%;height:100%;object-fit:cover;}
 .col-name{font-size:11px;font-weight:700;color:#1e293b;white-space:nowrap;}
 .col-esp{font-size:9px;color:#64748b;font-weight:500;}
-.turn-chip{display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:7px;font-size:11px;font-weight:800;}
+.turn-chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;border-radius:7px;font-size:11px;font-weight:800;padding:0 5px;white-space:nowrap;}
 .turn-chip.m{background:#0D7A6E;color:white;} .turn-chip.t{background:#F59E0B;color:white;} .turn-chip.g{background:#E05A5A;color:white;} .turn-chip.none{background:transparent;color:#CBD5E1;font-size:14px;}
 /* Puestos */
 .puesto-det-banner{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 20px;margin-bottom:20px;}
@@ -1419,22 +1419,32 @@ function defaultSchedule(p, idx) {
   return {franjas:[{horario:horario, turno:turno, dias:dias}]};
 }
 
-// Valida que un objeto cfg[i] tiene el formato nuevo de franjas
+// Valida que un objeto cfg[i] tiene formato franjas[] correcto
+// y que los horarios son legibles (contienen letras o guión, no solo números)
 function isValidCfgEntry(c){
-  return c && Array.isArray(c.franjas) && c.franjas.length > 0
-    && c.franjas[0].hasOwnProperty('turno')
-    && Array.isArray(c.franjas[0].dias);
+  if(!c || !Array.isArray(c.franjas) || !c.franjas.length) return false;
+  for(var fi=0; fi<c.franjas.length; fi++){
+    var fr = c.franjas[fi];
+    if(!fr.hasOwnProperty('turno') || !Array.isArray(fr.dias)) return false;
+    // Si el horario existe pero es solo numérico, el dato es corrupto
+    if(fr.horario && fr.horario!=='' && !/[a-zA-Z\-]/.test(fr.horario)) return false;
+  }
+  return true;
 }
 
 // Cargar config guardada o generar por defecto
 function loadConfig(){
+  // Limpiar siempre el formato v1 viejo
+  try{localStorage.removeItem('agenda_config_v1');}catch(e){}
   try{
     var saved = localStorage.getItem('agenda_config_v2');
     if(saved){
       var parsed = JSON.parse(saved);
-      // Verificar que al menos el primer registro tiene formato nuevo
-      if(isValidCfgEntry(parsed[0])) return parsed;
-      // Formato viejo detectado — descartar y regenerar
+      // Verificar que todos los registros tienen formato válido
+      var allValid = true;
+      for(var k in parsed){ if(!isValidCfgEntry(parsed[k])){ allValid=false; break; } }
+      if(allValid) return parsed;
+      // Dato corrupto detectado — limpiar y regenerar desde defaults
       localStorage.removeItem('agenda_config_v2');
     }
   }catch(e){}
@@ -1560,7 +1570,8 @@ function refreshTablasEsp(){
         // Si el horario tiene formato legible (ej "07-10 hs"), lo mostramos;
         // si es vacío o puramente numérico (dato corrupto), mostramos la letra de turno.
         var horOk = fa.horario && fa.horario!=='' && /[a-zA-Z\-]/.test(fa.horario);
-        var lbl = horOk ? fa.horario : (fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
+        // Quitar " hs" del final para que el chip sea más compacto (ej: "07-10 hs" → "07-10")
+        var lbl = horOk ? fa.horario.replace(/\s*hs\s*$/i,'') : (fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
         chip.className = 'turn-chip '+cls;
         chip.textContent = lbl;
       } else {
