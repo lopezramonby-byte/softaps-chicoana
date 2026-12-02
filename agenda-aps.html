@@ -1419,11 +1419,24 @@ function defaultSchedule(p, idx) {
   return {franjas:[{horario:horario, turno:turno, dias:dias}]};
 }
 
+// Valida que un objeto cfg[i] tiene el formato nuevo de franjas
+function isValidCfgEntry(c){
+  return c && Array.isArray(c.franjas) && c.franjas.length > 0
+    && c.franjas[0].hasOwnProperty('turno')
+    && Array.isArray(c.franjas[0].dias);
+}
+
 // Cargar config guardada o generar por defecto
 function loadConfig(){
   try{
     var saved = localStorage.getItem('agenda_config_v2');
-    if(saved) return JSON.parse(saved);
+    if(saved){
+      var parsed = JSON.parse(saved);
+      // Verificar que al menos el primer registro tiene formato nuevo
+      if(isValidCfgEntry(parsed[0])) return parsed;
+      // Formato viejo detectado — descartar y regenerar
+      localStorage.removeItem('agenda_config_v2');
+    }
   }catch(e){}
   var cfg = {};
   PROFS_BASE.forEach(function(p,i){
@@ -1544,7 +1557,10 @@ function refreshTablasEsp(){
       }
       if(fa){
         var cls = fa.turno==='m'?'m':(fa.turno==='t'?'t':'g');
-        var lbl = (fa.horario&&fa.horario!=='')?fa.horario:(fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
+        // Si el horario tiene formato legible (ej "07-10 hs"), lo mostramos;
+        // si es vacío o puramente numérico (dato corrupto), mostramos la letra de turno.
+        var horOk = fa.horario && fa.horario!=='' && /[a-zA-Z\-]/.test(fa.horario);
+        var lbl = horOk ? fa.horario : (fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
         chip.className = 'turn-chip '+cls;
         chip.textContent = lbl;
       } else {
