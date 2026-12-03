@@ -1486,8 +1486,7 @@ document.dispatchEvent(new Event('fb-ready'));
           <tr>
             <th style="text-align:left;padding-left:12px;">Puesto</th>
             <th>Frecuencia</th>
-            <th>Días de atención</th>
-            <th style="text-align:left;min-width:150px;">Profesionales</th>
+            <th colspan="2" style="text-align:left;min-width:220px;">Profesionales · Días · Horario</th>
           </tr>
         </thead>
         <tbody id="config-puestos-tbody"><!-- generado por JS --></tbody>
@@ -1964,26 +1963,55 @@ var PUESTOS_BASE = [
 ];
 
 function loadConfigPuestos(){
-  try{var s=localStorage.getItem('agenda_puestos_v2');if(s)return JSON.parse(s);}catch(e){}
+  try{
+    var s=localStorage.getItem('agenda_puestos_v2');
+    if(s){
+      var parsed=JSON.parse(s);
+      // Migración: si algún puesto tenía dias[] global y los profesionales no tienen dias propios,
+      // heredar dias del puesto en cada profesional (backward compat con formato viejo)
+      PUESTOS_BASE.forEach(function(p){
+        var c=parsed[p.id];
+        if(!c) return;
+        var pDias=c.dias||[0,0,0,0,0,0];
+        (c.profesionales||[]).forEach(function(pr){
+          if(!pr.dias) pr.dias=pDias.slice();
+        });
+        // Eliminar el dias de nivel puesto (ya no se usa)
+        delete c.dias;
+      });
+      return parsed;
+    }
+  }catch(e){}
   var d={};
-  PUESTOS_BASE.forEach(function(p){d[p.id]={dias:[0,0,0,0,0,0],profesionales:[]};});
+  PUESTOS_BASE.forEach(function(p){d[p.id]={profesionales:[]};});
   return d;
 }
 var cfgPuestos = loadConfigPuestos();
-function defaultPuesto(){return {dias:[0,0,0,0,0,0],profesionales:[]};}
+function defaultPuesto(){return {profesionales:[]};}
 
 function renderProfsPuesto(pid){
   var c=cfgPuestos[pid]||defaultPuesto();
   var profs=c.profesionales||[];
-  var h='<div style="display:flex;flex-direction:column;gap:5px;" id="profs-wrap-'+pid+'">';
+  var h='<div style="display:flex;flex-direction:column;gap:6px;" id="profs-wrap-'+pid+'">';
   if(!profs.length) h+='<div style="color:#94a3b8;font-size:11px;font-style:italic;">Sin profesionales cargados</div>';
   profs.forEach(function(pr,pi){
+    var pdias=pr.dias||[0,0,0,0,0,0];
+    var dchks='<div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;">';
+    DIAS_LABEL.forEach(function(lbl,i){
+      var checked=pdias[i]?'checked':'';
+      var col=pdias[i]?'#0D7A6E':'#94a3b8';
+      dchks+='<label style="display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;font-weight:700;color:'+col+';cursor:pointer;">'
+        +'<input type="checkbox" data-pid="'+pid+'" data-pi="'+pi+'" data-di="'+i+'" '+checked+' onchange="onPuestoProfDia(this)" style="accent-color:#0D7A6E;width:13px;height:13px;">'
+        +lbl+'</label>';
+    });
+    dchks+='</div>';
     h+='<div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:9px;padding:6px 8px;">'
       +'<div style="display:flex;align-items:center;gap:5px;">'
       +'<input type="text" data-pid="'+pid+'" data-pi="'+pi+'" data-field="nombre" value="'+(pr.nombre||'')+'" placeholder="Nombre del profesional" onchange="onPuestoProf(this)" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-family:DM Sans,sans-serif;flex:1;min-width:0;">'
       +'<button onclick="removePuestoProf(\''+pid+'\','+pi+')" title="Quitar" style="border:none;background:none;color:#ef4444;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;">×</button>'
       +'</div>'
-      +'<div style="margin-top:4px;">'
+      +dchks
+      +'<div style="margin-top:5px;">'
       +'<input type="text" data-pid="'+pid+'" data-pi="'+pi+'" data-field="horario" value="'+(pr.horario||'')+'" placeholder="Horario (ej: 08-12 hs)" onchange="onPuestoProf(this)" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-family:DM Sans,sans-serif;width:100%;box-sizing:border-box;">'
       +'</div>'
       +'</div>';
@@ -1998,44 +2026,34 @@ function buildConfigPuestosTable(){
   var frecText={Semanal:'#166534',Quincenal:'#92400E',Mensual:'#475569'};
   var rows='';
   PUESTOS_BASE.forEach(function(p){
-    var c=cfgPuestos[p.id]||defaultPuesto();
-    var dias=c.dias||[0,0,0,0,0,0];
-    var chks='<div style="display:flex;gap:4px;flex-wrap:wrap;">';
-    DIAS_LABEL.forEach(function(lbl,i){
-      chks+='<label style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:'+(dias[i]?'#1e3a5f':'#94a3b8')+';cursor:pointer;">'
-        +'<input type="checkbox" data-pid="'+p.id+'" data-di="'+i+'" '+(dias[i]?'checked':'')+' onchange="onPuestoDia(this)" style="accent-color:#1e3a5f;width:14px;height:14px;">'
-        +lbl
-        +'</label>';
-    });
-    chks+='</div>';
     rows+='<tr>'
       +'<td><div class="cfg-name">'+p.nombre+'</div><div class="cfg-esp">Base: '+p.diasBase+'</div></td>'
       +'<td style="text-align:center;"><span style="background:'+frecColor[p.frec]+';color:'+frecText[p.frec]+';padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;">'+p.frec+'</span></td>'
-      +'<td>'+chks+'</td>'
-      +'<td>'+renderProfsPuesto(p.id)+'</td>'
+      +'<td colspan="2">'+renderProfsPuesto(p.id)+'</td>'
       +'</tr>';
   });
   tbody.innerHTML=rows;
 }
-function onPuestoDia(el){
-  var pid=el.dataset.pid, di=parseInt(el.dataset.di);
+function onPuestoProfDia(el){
+  var pid=el.dataset.pid, pi=parseInt(el.dataset.pi), di=parseInt(el.dataset.di);
   if(!cfgPuestos[pid]) cfgPuestos[pid]=defaultPuesto();
-  if(!cfgPuestos[pid].dias) cfgPuestos[pid].dias=[0,0,0,0,0,0];
-  cfgPuestos[pid].dias[di]=el.checked?1:0;
-  // Actualizar color del label
-  el.parentNode.style.color=el.checked?'#1e3a5f':'#94a3b8';
+  if(!cfgPuestos[pid].profesionales) cfgPuestos[pid].profesionales=[];
+  if(!cfgPuestos[pid].profesionales[pi]) cfgPuestos[pid].profesionales[pi]={nombre:'',horario:'',dias:[0,0,0,0,0,0]};
+  if(!cfgPuestos[pid].profesionales[pi].dias) cfgPuestos[pid].profesionales[pi].dias=[0,0,0,0,0,0];
+  cfgPuestos[pid].profesionales[pi].dias[di]=el.checked?1:0;
+  el.parentNode.style.color=el.checked?'#0D7A6E':'#94a3b8';
 }
 function onPuestoProf(el){
   var pid=el.dataset.pid, pi=parseInt(el.dataset.pi), field=el.dataset.field;
   if(!cfgPuestos[pid]) cfgPuestos[pid]=defaultPuesto();
   if(!cfgPuestos[pid].profesionales) cfgPuestos[pid].profesionales=[];
-  if(!cfgPuestos[pid].profesionales[pi]) cfgPuestos[pid].profesionales[pi]={nombre:'',horario:''};
+  if(!cfgPuestos[pid].profesionales[pi]) cfgPuestos[pid].profesionales[pi]={nombre:'',horario:'',dias:[0,0,0,0,0,0]};
   cfgPuestos[pid].profesionales[pi][field]=el.value;
 }
 function addPuestoProf(pid){
   if(!cfgPuestos[pid]) cfgPuestos[pid]=defaultPuesto();
   if(!cfgPuestos[pid].profesionales) cfgPuestos[pid].profesionales=[];
-  cfgPuestos[pid].profesionales.push({nombre:'',horario:''});
+  cfgPuestos[pid].profesionales.push({nombre:'',horario:'',dias:[0,0,0,0,0,0]});
   var wrap=document.getElementById('profs-wrap-'+pid);
   if(wrap) wrap.parentNode.innerHTML=renderProfsPuesto(pid);
 }
@@ -2066,8 +2084,14 @@ function refreshMetaDias(){
     var el=document.getElementById('meta-dias-'+p.id);
     if(!el) return;
     var c=cfgPuestos[p.id]||defaultPuesto();
-    var dias=(c.dias||[]).map(function(d,i){return d?DIAS_LABEL[i]:null;}).filter(Boolean);
-    el.textContent=dias.length?dias.join(', '):p.diasBase;
+    var profs=c.profesionales||[];
+    // Unión de todos los días activos entre los profesionales
+    var activos=[0,0,0,0,0,0];
+    profs.forEach(function(pr){
+      (pr.dias||[]).forEach(function(d,i){if(d) activos[i]=1;});
+    });
+    var diasStr=activos.map(function(d,i){return d?DIAS_LABEL[i]:null;}).filter(Boolean);
+    el.textContent=diasStr.length?diasStr.join(', '):p.diasBase;
   });
 }
 
@@ -2148,10 +2172,10 @@ function diasDelMes(){
   return dias;
 }
 
-// Si un puesto atiende en la fecha `fecha` (Date)
-function puestoAtiendeEn(pid, fecha){
-  var c = cfgPuestos[pid] || {dias:[0,0,0,0,0,0]};
-  var dias = c.dias || [0,0,0,0,0,0];
+// Si un profesional de un puesto atiende en la fecha `fecha` (Date)
+// profDias: array [0,0,0,0,0,0] (Lun…Sáb) del profesional
+function profAtiendeEn(pid, profDias, fecha){
+  var dias = profDias || [0,0,0,0,0,0];
   var dw = fecha.getDay();
   // Mapeo: dias[0]=Lun … dias[5]=Sáb  (igual que DIAS_LABEL)
   var idx = dw===0 ? -1 : dw-1;
@@ -2200,7 +2224,7 @@ function renderTablaPuestos(){
   }
 
   // ── CABECERA ──
-  var thHtml = '<tr><th>Puesto</th>';
+  var thHtml = '<tr><th>Puesto</th><th>Profesional</th>';
   dias.forEach(function(d){
     thHtml += '<th'+(d.finde?' class="pt-col-finde"':'')+'>'+d.label+'</th>';
   });
@@ -2211,23 +2235,43 @@ function renderTablaPuestos(){
   var frecColor={Semanal:'sem',Quincenal:'quin',Mensual:'mens'};
   var tbHtml='';
   PUESTOS_BASE.forEach(function(p){
-    var c = cfgPuestos[p.id]||{dias:[0,0,0,0,0,0],profesionales:[]};
+    var c = cfgPuestos[p.id]||{profesionales:[]};
     var profs = (c.profesionales||[]).filter(function(pr){return pr.nombre&&pr.nombre.trim();});
-    var profStr = profs.length ? profs.map(function(pr){return pr.nombre;}).join(', ') : '';
-    var profHorario = profs.length && profs[0].horario ? profs[0].horario : '';
-    tbHtml += '<tr><td><div class="pt-nombre">'+p.nombre+'</div>'
-      +'<div class="pt-frec"><span class="pt-chip '+frecColor[p.frec]+'">'+p.frec+'</span>'
-      +(profStr?' · '+profStr:'')+'</div></td>';
-    dias.forEach(function(d){
-      var atiende = puestoAtiendeEn(p.id, d.date);
-      if(atiende){
-        var lbl = profHorario || '✓';
-        tbHtml += '<td'+(d.finde?' class="pt-col-finde"':'')+' style="text-align:center;"><span class="pt-day-chip">'+lbl+'</span></td>';
-      } else {
+    var nProfs = profs.length || 1;
+    if(!profs.length){
+      // Sin profesionales: una fila con 2 celdas fusionadas al inicio
+      tbHtml += '<tr>'
+        +'<td><div class="pt-nombre">'+p.nombre+'</div>'
+        +'<div class="pt-frec"><span class="pt-chip '+frecColor[p.frec]+'">'+p.frec+'</span></div></td>'
+        +'<td style="color:#94a3b8;font-size:10px;font-style:italic;">Sin asignar</td>';
+      dias.forEach(function(d){
         tbHtml += '<td'+(d.finde?' class="pt-col-finde"':'')+' style="color:#cbd5e1;font-size:11px;text-align:center;">–</td>';
+      });
+      tbHtml += '</tr>';
+      return;
+    }
+    // Una fila por profesional; el nombre del puesto va con rowspan en la primera
+    profs.forEach(function(pr, pri){
+      var profDias = pr.dias || [0,0,0,0,0,0];
+      var horLbl = pr.horario ? pr.horario : '✓';
+      tbHtml += '<tr>';
+      if(pri===0){
+        tbHtml += '<td rowspan="'+profs.length+'" style="vertical-align:top;padding-top:8px;">'
+          +'<div class="pt-nombre">'+p.nombre+'</div>'
+          +'<div class="pt-frec"><span class="pt-chip '+frecColor[p.frec]+'">'+p.frec+'</span></div>'
+          +'</td>';
       }
+      tbHtml += '<td style="font-size:10px;color:#475569;white-space:nowrap;padding:4px 8px;border-left:1px solid #f1f5f9;">'+pr.nombre+'</td>';
+      dias.forEach(function(d){
+        var atiende = profAtiendeEn(p.id, profDias, d.date);
+        if(atiende){
+          tbHtml += '<td'+(d.finde?' class="pt-col-finde"':'')+' style="text-align:center;"><span class="pt-day-chip">'+horLbl+'</span></td>';
+        } else {
+          tbHtml += '<td'+(d.finde?' class="pt-col-finde"':'')+' style="color:#cbd5e1;font-size:11px;text-align:center;">–</td>';
+        }
+      });
+      tbHtml += '</tr>';
     });
-    tbHtml += '</tr>';
   });
   body.innerHTML=tbHtml;
 }
