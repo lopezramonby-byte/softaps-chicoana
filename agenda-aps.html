@@ -1564,8 +1564,13 @@ function rebuildTbody(tbody, pidxList){
   // Guardar htmls de celda nombre ANTES de reconstruir
   var nameCells = {};
   pidxList.forEach(function(i){
-    var trOld = document.querySelector('tr[data-pidx="'+i+'"]');
-    nameCells[i] = trOld ? trOld.querySelector('td:first-child').innerHTML : null;
+    // Buscar el td de nombre por clase (soporta rowspan — puede no estar en la primera tr)
+    var tdName = tbody.querySelector('tr[data-pidx="'+i+'"] td.td-name-cell');
+    if(!tdName){
+      // Fallback: buscar en todo el documento (primera vez, HTML estático)
+      tdName = document.querySelector('tr[data-pidx="'+i+'"] td.td-name-cell');
+    }
+    nameCells[i] = tdName ? tdName.innerHTML : null;
   });
 
   var html = '';
