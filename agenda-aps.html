@@ -1588,16 +1588,23 @@ function rebuildTbody(tbody, pidxList){
     var turno0 = p.turno||'m';
     var color0 = turno0==='m'?'#0D7A6E':(turno0==='t'?'#F59E0B':'#E05A5A');
 
-    for(var si=0; si<4; si++){
-      var slot = SLOTS[si];
-      var fr = slotFranjas[si];
-      var rowCls = fr ? (fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g')) : slot.cls;
+    // Filtrar slots vacíos (sin ningún día activo) para no generar filas en blanco
+    var slotsActivos = slotFranjas.filter(function(fr){
+      return fr && fr.dias && fr.dias.some(function(d){return d===1;});
+    });
+    // Siempre al menos 1 fila
+    if(slotsActivos.length === 0) slotsActivos = [null];
+    var nSlots = slotsActivos.length;
+
+    for(var si=0; si<nSlots; si++){
+      var fr = slotsActivos[si];
+      var rowCls = fr ? (fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g')) : 'row-m';
 
       html += '<tr class="'+rowCls+'" data-pidx="'+i+'" data-fidx="'+si+'">';
 
-      // Celda de nombre: solo en slot 0, rowspan=4
+      // Celda de nombre: solo en la primera fila, rowspan = nSlots
       if(si===0){
-        html += '<td rowspan="4" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+color0+';">'+nameCellHtml+'</td>';
+        html += '<td rowspan="'+nSlots+'" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+color0+';">'+nameCellHtml+'</td>';
       }
 
       // 6 celdas de días
