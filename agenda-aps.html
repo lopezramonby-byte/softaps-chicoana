@@ -1559,35 +1559,35 @@ var SLOTS = [
 function rebuildTbody(tbody, pidxList){
   if(!tbody) return;
 
-  // Guardar htmls de celda nombre ANTES de reconstruir
-  // Usar caché de avatares cargada al inicio desde el HTML estático
-  var nameCells = PROF_NAME_CACHE;
+  // Guardar nodos DOM de las celdas de nombre ANTES de vaciar el tbody
+  // (evita serializar/deserializar imágenes base64 enormes via innerHTML)
+  var nameTdNodes = {};
+  pidxList.forEach(function(i){
+    var tr = tbody.querySelector('tr[data-pidx="'+i+'"]');
+    if(tr){
+      var td = tr.querySelector('td');
+      if(td) nameTdNodes[i] = td;
+    }
+  });
 
-  var html = '';
+  // Vaciar tbody
+  tbody.innerHTML = '';
+
   pidxList.forEach(function(i){
     var p = PROFS_BASE[i];
     var c = cfg[i] || defaultSchedule(p,i);
-    // Mapear franjas a los 4 slots por turno
-    // franjas de mañana → slots 0 y 1; franjas de tarde → slots 2 y 3
     var mFranjas = (c.franjas||[]).filter(function(f){return f.turno==='m';});
     var tFranjas = (c.franjas||[]).filter(function(f){return f.turno==='t';});
     var gFranjas = (c.franjas||[]).filter(function(f){return f.turno==='g';});
-    // slots[0]=M1, slots[1]=M2, slots[2]=T1, slots[3]=T2
     var slotFranjas = [mFranjas[0]||null, mFranjas[1]||null, tFranjas[0]||null, tFranjas[1]||null];
-    // Si hay guardia, reemplaza T1
     if(gFranjas.length) slotFranjas[2] = gFranjas[0];
 
-    var nameCellHtml = nameCells[i] || '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
-
-    // Detectar color de barra lateral según turno predominante
     var turno0 = p.turno||'m';
     var color0 = turno0==='m'?'#0D7A6E':(turno0==='t'?'#F59E0B':'#E05A5A');
 
-    // Filtrar slots vacíos (sin ningún día activo) para no generar filas en blanco
     var slotsActivos = slotFranjas.filter(function(fr){
       return fr && fr.dias && fr.dias.some(function(d){return d===1;});
     });
-    // Siempre al menos 1 fila
     if(slotsActivos.length === 0) slotsActivos = [null];
     var nSlots = slotsActivos.length;
 
@@ -1595,28 +1595,43 @@ function rebuildTbody(tbody, pidxList){
       var fr = slotsActivos[si];
       var rowCls = fr ? (fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g')) : 'row-m';
 
-      html += '<tr class="'+rowCls+'" data-pidx="'+i+'" data-fidx="'+si+'">';
+      var tr = document.createElement('tr');
+      tr.className = rowCls;
+      tr.setAttribute('data-pidx', i);
+      tr.setAttribute('data-fidx', si);
 
       // Celda de nombre: solo en la primera fila, rowspan = nSlots
       if(si===0){
-        html += '<td rowspan="'+nSlots+'" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+color0+';">'+nameCellHtml+'</td>';
+        var tdName;
+        if(nameTdNodes[i]){
+          // Reusar el nodo DOM original con la imagen ya cargada
+          tdName = nameTdNodes[i];
+        } else {
+          tdName = document.createElement('td');
+          tdName.innerHTML = '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div><div class="col-esp">'+p.esp+'</div></div>';
+        }
+        tdName.className = 'td-name-cell';
+        tdName.setAttribute('rowspan', nSlots);
+        tdName.style.verticalAlign = 'middle';
+        tdName.style.borderLeft = '5px solid '+color0;
+        tr.appendChild(tdName);
       }
 
       // 6 celdas de días
       for(var di=0;di<6;di++){
+        var td = document.createElement('td');
         if(fr && fr.dias && fr.dias[di]){
           var horOk = fr.horario && fr.horario!=='' && /[a-zA-Z\-]/.test(fr.horario);
           var lbl = horOk ? fr.horario.replace(/\s*hs\s*$/i,'') : (fr.turno==='m'?'M':(fr.turno==='t'?'T':'E'));
           var chipCls = fr.turno==='m'?'m':(fr.turno==='t'?'t':'g');
-          html += '<td style="text-align:center;"><span class="turn-chip '+chipCls+'">'+lbl+'</span></td>';
-        } else {
-          html += '<td></td>';
+          td.style.textAlign = 'center';
+          td.innerHTML = '<span class="turn-chip '+chipCls+'">'+lbl+'</span>';
         }
+        tr.appendChild(td);
       }
-      html += '</tr>';
+      tbody.appendChild(tr);
     }
   });
-  tbody.innerHTML = html;
 }
 
 // Actualiza las tablas de especialidad según config actual (franjas)
