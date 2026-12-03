@@ -1177,6 +1177,9 @@ document.dispatchEvent(new Event('fb-ready'));
         </div>
       </div>
       <div class="puesto-detail-panel" id="detalle-puesto-view" style="display:none;">
+      <div style="padding:4px 0 8px 0;">
+        <button onclick="volverPuestosHome()" style="background:none;border:none;color:#0D7A6E;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0;">← Resumen general</button>
+      </div>
       <div id="det-puesto-banner" class="puesto-det-banner" style="background:linear-gradient(135deg,#0D7A6E,#065f46);">
         <div style="font-size:28px;">🏘</div>
         <div>
@@ -1728,56 +1731,78 @@ function renderDetallePuesto(pid){
   var pb=PUESTOS_BASE.find(function(p){return p.id===pid;});
   if(!pb) return;
   var frec=getFrecPuesto(pid);
-  var c=cfgPuestos[pid]||{profesionales:[]};
-  var profs=(c.profesionales||[]).filter(function(pr){return pr.nombre&&pr.nombre.trim();});
-  // Banner
   var frecBg={Semanal:'linear-gradient(135deg,#166534,#15803d)',Quincenal:'linear-gradient(135deg,#92400E,#b45309)',Mensual:'linear-gradient(135deg,#1e3a5f,#2563eb)'};
   var ban=document.getElementById('det-puesto-banner');
   if(ban) ban.style.background=frecBg[frec]||frecBg.Semanal;
-  var el=document.getElementById('det-puesto-nombre');
-  if(el) el.textContent=pb.nombre;
+  var en=document.getElementById('det-puesto-nombre');
+  if(en) en.textContent=pb.nombre;
   var ef=document.getElementById('det-puesto-frec');
-  if(ef) ef.textContent=frec+' · '+pb.diasBase;
-  // Días activos (unión de todos los profesionales)
+  if(ef) ef.textContent=pb.diasBase;
+  // Días activos
+  var c=cfgPuestos[pid]||{profesionales:[]};
+  var profs=c.profesionales||[];
   var activos=[0,0,0,0,0,0];
   profs.forEach(function(pr){(pr.dias||[]).forEach(function(d,i){if(d) activos[i]=1;});});
   var diasStr=activos.map(function(d,i){return d?DIAS_LABEL[i]:null;}).filter(Boolean);
   var ed=document.getElementById('det-puesto-dias');
   if(ed) ed.textContent=diasStr.length?diasStr.join(', '):pb.diasBase;
-  // Tabla de profesionales
+  // Panel editable
   var wrap=document.getElementById('det-puesto-tabla-wrap');
   if(!wrap) return;
-  if(!profs.length){
-    wrap.innerHTML='<div style="color:#94a3b8;font-size:12px;font-style:italic;padding:12px 16px;">Sin profesionales configurados. Usá "Programar fechas" para agregar.</div>';
-    return;
-  }
-  // Cabecera con días de la semana
-  var html='<div style="overflow-x:auto;">'
-    +'<table class="colegas-table" style="width:100%;border-collapse:collapse;">'
-    +'<thead><tr>'
-    +'<th style="text-align:left;padding:7px 10px;font-size:11px;color:#64748b;font-weight:600;white-space:nowrap;">Profesional</th>'
-    +'<th style="padding:7px 8px;font-size:11px;color:#64748b;font-weight:600;white-space:nowrap;">Horario</th>';
-  DIAS_LABEL.forEach(function(d){
-    html+='<th style="padding:7px 6px;font-size:10px;color:#94a3b8;font-weight:600;text-align:center;">'+d+'</th>';
-  });
-  html+='</tr></thead><tbody>';
-  profs.forEach(function(pr){
-    var dias=pr.dias||[0,0,0,0,0,0];
-    var horLbl=pr.horario?pr.horario.replace(/\s*hs\s*$/i,''):'—';
-    html+='<tr style="border-top:1px solid #f1f5f9;">'
-      +'<td style="padding:7px 10px;font-size:12px;color:#1e293b;font-weight:600;white-space:nowrap;">'+pr.nombre+'</td>'
-      +'<td style="padding:7px 8px;font-size:11px;color:#475569;white-space:nowrap;text-align:center;">'+(pr.horario||'—')+'</td>';
-    DIAS_LABEL.forEach(function(d,i){
-      if(dias[i]){
-        html+='<td style="text-align:center;padding:5px 4px;"><span class="turn-chip m" style="font-size:9px;padding:2px 5px;border-radius:5px;background:#DCFCE7;color:#166534;font-weight:700;">'+horLbl+'</span></td>';
-      } else {
-        html+='<td style="text-align:center;color:#cbd5e1;font-size:11px;">–</td>';
-      }
-    });
-    html+='</tr>';
-  });
-  html+='</tbody></table></div>';
-  wrap.innerHTML=html;
+  var frecBgSel={Semanal:'#DCFCE7',Quincenal:'#FEF3C7',Mensual:'#F1F5F9'};
+  var frecColSel={Semanal:'#166534',Quincenal:'#92400E',Mensual:'#475569'};
+  var bg=frecBgSel[frec]||'#f1f5f9';
+  var col=frecColSel[frec]||'#475569';
+  var selHtml='<select data-pid="'+pid+'" onchange="onPuestoFrecDetalle(this)" style="background:'+bg+';color:'+col+';border:1.5px solid '+col+'44;border-radius:8px;font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer;">'
+    +'<option value="Semanal"'+(frec==='Semanal'?' selected':'')+'>Semanal</option>'
+    +'<option value="Quincenal"'+(frec==='Quincenal'?' selected':'')+'>Quincenal</option>'
+    +'<option value="Mensual"'+(frec==='Mensual'?' selected':'')+'>Mensual</option>'
+    +'</select>';
+  wrap.innerHTML=
+    '<div style="background:#f8fafc;border-radius:12px;padding:12px 14px;margin:0 0 10px 0;">'
+    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">'
+    +'<span style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Frecuencia</span>'
+    +selHtml
+    +'</div>'
+    +'<div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Profesionales · Días · Horario</div>'
+    +'<div id="det-profs-wrap-'+pid+'">'+renderProfsPuesto(pid)+'</div>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px;padding:0 2px 4px;">'
+    +'<button onclick="guardarYActualizarPuesto(\''+pid+'\')" style="background:#0D7A6E;color:white;border:none;border-radius:9px;padding:8px 18px;font-size:12px;font-weight:700;cursor:pointer;">💾 Guardar</button>'
+    +'<div id="det-save-ok-'+pid+'" style="display:none;color:#166534;font-size:11px;font-weight:700;align-self:center;">✓ Guardado</div>'
+    +'</div>';
+}
+function onPuestoFrecDetalle(el){
+  var pid=el.dataset.pid;
+  if(!cfgPuestos[pid]) cfgPuestos[pid]={profesionales:[]};
+  cfgPuestos[pid].frec=el.value;
+  // Actualizar banner
+  var frecBg={Semanal:'linear-gradient(135deg,#166534,#15803d)',Quincenal:'linear-gradient(135deg,#92400E,#b45309)',Mensual:'linear-gradient(135deg,#1e3a5f,#2563eb)'};
+  var ban=document.getElementById('det-puesto-banner');
+  if(ban) ban.style.background=frecBg[el.value]||frecBg.Semanal;
+  // Sincronizar el select de la tabla config (si existe)
+  onPuestoFrec(el);
+}
+function guardarYActualizarPuesto(pid){
+  guardarConfigPuestos();
+  // Redibujar días
+  var c=cfgPuestos[pid]||{profesionales:[]};
+  var profs=c.profesionales||[];
+  var activos=[0,0,0,0,0,0];
+  profs.forEach(function(pr){(pr.dias||[]).forEach(function(d,i){if(d) activos[i]=1;});});
+  var pb=PUESTOS_BASE.find(function(p){return p.id===pid;});
+  var diasStr=activos.map(function(d,i){return d?DIAS_LABEL[i]:null;}).filter(Boolean);
+  var ed=document.getElementById('det-puesto-dias');
+  if(ed) ed.textContent=diasStr.length?diasStr.join(', '):(pb?pb.diasBase:'—');
+  var ok=document.getElementById('det-save-ok-'+pid);
+  if(ok){ok.style.display='flex';setTimeout(function(){ok.style.display='none';},2000);}
+  // Actualizar tabla resumen si está visible
+  if(typeof renderTablaPuestos==='function') renderTablaPuestos();
+}
+function volverPuestosHome(){
+  document.getElementById('detalle-puesto-view').style.display='none';
+  document.getElementById('puestos-home-view').style.display='block';
+  document.querySelectorAll('.puesto-link').forEach(function(l){l.classList.remove('on');});
 }
 function selectPuesto(id,el){
   if(window.innerWidth<=600){
