@@ -195,13 +195,14 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .colegas-table tr.row-m td:first-child{border-left:5px solid #0D7A6E;}
 .colegas-table tr.row-t td:first-child{border-left:5px solid #F59E0B;}
 .colegas-table tr.row-g td:first-child{border-left:5px solid #E05A5A;}
-.colegas-table td{padding:9px 10px;text-align:center;vertical-align:middle;}
+.colegas-table td{padding:6px 4px;text-align:center;vertical-align:middle;}
 .col-name-cell{display:flex;align-items:center;gap:7px;text-align:left;}
 .col-ava{width:30px;height:30px;border-radius:8px;overflow:hidden;flex-shrink:0;}
 .col-ava img{width:100%;height:100%;object-fit:cover;}
 .col-name{font-size:11px;font-weight:700;color:#1e293b;white-space:nowrap;}
 .col-esp{font-size:9px;color:#64748b;font-weight:500;}
 .turn-chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;border-radius:7px;font-size:11px;font-weight:800;padding:0 5px;white-space:nowrap;}
+.chip-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
 .turn-chip.m{background:#0D7A6E;color:white;} .turn-chip.t{background:#F59E0B;color:white;} .turn-chip.g{background:#E05A5A;color:white;} .turn-chip.none{background:transparent;color:#CBD5E1;font-size:14px;}
 /* Puestos */
 .puesto-det-banner{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 20px;margin-bottom:20px;}
@@ -273,7 +274,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 <!-- VISTA PACIENTE -->
 <div class="vista activa" id="v-paciente">
 <div class="phone-wrap">
-  <div class="status-bar"><span>9:41</span><span>●●●○ 4G 🔋</span></div>
+  <div class="status-bar"><span id="mock-time">9:41</span><span>●●●○ 4G 🔋</span></div>
   <div class="app-header">
     <div class="header-inner">
       <div class="header-top">
@@ -1559,24 +1560,24 @@ function refreshTablasEsp(){
     for(var di=0;di<6;di++){
       var td = tr.querySelector('td[data-col="'+di+'"]');
       if(!td) continue;
-      var chip = td.querySelector('.turn-chip');
-      // buscar la primera franja activa ese día
-      var fa = null;
+      // Recolectar TODAS las franjas activas ese día
+      var activas = [];
       for(var fi=0;fi<franjas.length;fi++){
-        if(franjas[fi].dias && franjas[fi].dias[di]){ fa=franjas[fi]; break; }
+        if(franjas[fi].dias && franjas[fi].dias[di]) activas.push(franjas[fi]);
       }
-      if(fa){
-        var cls = fa.turno==='m'?'m':(fa.turno==='t'?'t':'g');
-        // Si el horario tiene formato legible (ej "07-10 hs"), lo mostramos;
-        // si es vacío o puramente numérico (dato corrupto), mostramos la letra de turno.
-        var horOk = fa.horario && fa.horario!=='' && /[a-zA-Z\-]/.test(fa.horario);
-        // Quitar " hs" del final para que el chip sea más compacto (ej: "07-10 hs" → "07-10")
-        var lbl = horOk ? fa.horario.replace(/\s*hs\s*$/i,'') : (fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
-        chip.className = 'turn-chip '+cls;
-        chip.textContent = lbl;
+      if(activas.length > 0){
+        var chipsHtml = '<div class="chip-wrap">';
+        for(var ai=0;ai<activas.length;ai++){
+          var fa = activas[ai];
+          var cls = fa.turno==='m'?'m':(fa.turno==='t'?'t':'g');
+          var horOk = fa.horario && fa.horario!=='' && /[a-zA-Z\-]/.test(fa.horario);
+          var lbl = horOk ? fa.horario.replace(/\s*hs\s*$/i,'') : (fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
+          chipsHtml += '<span class="turn-chip '+cls+'">'+lbl+'</span>';
+        }
+        chipsHtml += '</div>';
+        td.innerHTML = chipsHtml;
       } else {
-        chip.className = 'turn-chip none';
-        chip.textContent = '';
+        td.innerHTML = '<span class="turn-chip none"></span>';
       }
     }
   });
@@ -1877,6 +1878,22 @@ function agregarMedicoEventual(){
 
 // Init
 refreshTablasEsp();
+
+// ── Reloj de la barra de estado del mock ──
+function actualizarMockTime(){
+  var el = document.getElementById('mock-time');
+  if(!el) return;
+  var now = new Date();
+  var h = now.getHours().toString().padStart(2,'0');
+  var m = now.getMinutes().toString().padStart(2,'0');
+  var dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var dia = dias[now.getDay()];
+  var fecha = now.getDate() + ' ' + meses[now.getMonth()];
+  el.textContent = h+':'+m + ' · ' + dia + ' ' + fecha;
+}
+actualizarMockTime();
+setInterval(actualizarMockTime, 30000);
 
 // ── PWA: manifest inline ───────────────────────────────────────
 (function(){
