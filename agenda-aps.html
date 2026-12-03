@@ -1560,16 +1560,8 @@ function rebuildTbody(tbody, pidxList){
   if(!tbody) return;
 
   // Guardar htmls de celda nombre ANTES de reconstruir
-  var nameCells = {};
-  pidxList.forEach(function(i){
-    // Buscar el td de nombre por clase (soporta rowspan — puede no estar en la primera tr)
-    var tdName = tbody.querySelector('tr[data-pidx="'+i+'"] td.td-name-cell');
-    if(!tdName){
-      // Fallback: buscar en todo el documento (primera vez, HTML estático)
-      tdName = document.querySelector('tr[data-pidx="'+i+'"] td.td-name-cell');
-    }
-    nameCells[i] = tdName ? tdName.innerHTML : null;
-  });
+  // Usar caché de avatares cargada al inicio desde el HTML estático
+  var nameCells = PROF_NAME_CACHE;
 
   var html = '';
   pidxList.forEach(function(i){
@@ -1937,7 +1929,16 @@ function agregarMedicoEventual(){
   document.getElementById('eventual-turno').value='';
 }
 
-// Init
+// Init — cachear innerHTML de celdas de nombre del HTML estático
+// ANTES de que rebuildTbody reemplace el DOM
+var PROF_NAME_CACHE = {};
+document.querySelectorAll('tr[data-pidx]').forEach(function(tr){
+  var idx = parseInt(tr.getAttribute('data-pidx'), 10);
+  if(!(idx in PROF_NAME_CACHE)){
+    var td = tr.querySelector('td');
+    if(td) PROF_NAME_CACHE[idx] = td.innerHTML;
+  }
+});
 refreshTablasEsp();
 
 // ── Reloj de la barra de estado del mock ──
