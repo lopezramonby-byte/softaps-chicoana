@@ -203,7 +203,8 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .col-name{font-size:11px;font-weight:700;color:#1e293b;white-space:nowrap;}
 .col-esp{font-size:9px;color:#64748b;font-weight:500;}
 .turn-chip{display:flex;align-items:center;justify-content:center;width:62px;height:22px;border-radius:6px;font-size:10px;font-weight:800;white-space:nowrap;box-sizing:border-box;}
-.chip-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.turn-chip.none{background:transparent;color:transparent;font-size:10px;}
+.td-name-cell{padding:8px 10px!important;text-align:left!important;}
 .turn-chip.m{background:#0D7A6E;color:white;} .turn-chip.t{background:#F59E0B;color:white;} .turn-chip.g{background:#E05A5A;color:white;} .turn-chip.none{background:transparent;color:#CBD5E1;font-size:14px;}
 /* Puestos */
 .puesto-det-banner{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 20px;margin-bottom:20px;}
@@ -1548,39 +1549,74 @@ function resetConfig(){
   refreshTablasEsp();
 }
 
-// Actualiza las tablas de especialidad según config actual (franjas)
-function refreshTablasEsp(){
-  PROFS_BASE.forEach(function(p,i){
+// Reconstruye el tbody de una tabla de especialidad con filas alineadas por franja
+function rebuildTbody(tbody, pidxList){
+  if(!tbody) return;
+  // Determinar cuántas franjas tiene el profesional con más franjas
+  var maxFranjas = 1;
+  pidxList.forEach(function(i){
+    var c = cfg[i] || defaultSchedule(PROFS_BASE[i],i);
+    var n = (c.franjas || []).length;
+    if(n > maxFranjas) maxFranjas = n;
+  });
+
+  var html = '';
+  pidxList.forEach(function(i){
+    var p = PROFS_BASE[i];
     var c = cfg[i] || defaultSchedule(p,i);
     var franjas = c.franjas || [{horario:'',turno:p.turno||'m',dias:[0,0,0,0,0,0]}];
-    var tr = document.querySelector('tr[data-pidx="'+i+'"]');
-    if(!tr) return;
-    // color de fila: turno de la primera franja
-    var turno0 = franjas[0].turno || 'm';
-    tr.className = turno0==='m'?'row-m':(turno0==='t'?'row-t':'row-g');
-    for(var di=0;di<6;di++){
-      var td = tr.querySelector('td[data-col="'+di+'"]');
-      if(!td) continue;
-      // Recolectar TODAS las franjas activas ese día
-      var activas = [];
-      for(var fi=0;fi<franjas.length;fi++){
-        if(franjas[fi].dias && franjas[fi].dias[di]) activas.push(franjas[fi]);
+    var rowCls = franjas[0].turno==='m'?'row-m':(franjas[0].turno==='t'?'row-t':'row-g');
+
+    // Celda de nombre con rowspan = número de franjas de este profesional
+    var nFranjas = franjas.length;
+    // Construir HTML del avatar + nombre
+    var trOld = document.querySelector('tr[data-pidx="'+i+'"]');
+    var nameCellHtml = trOld ? trOld.querySelector('td:first-child').innerHTML
+      : '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
+
+    for(var fi=0; fi<nFranjas; fi++){
+      var fr = franjas[fi];
+      var frCls = fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g');
+      var horOk = fr.horario && fr.horario!=='' && /[a-zA-Z\-]/.test(fr.horario);
+      var lbl = horOk ? fr.horario.replace(/\s*hs\s*$/i,'') : (fr.turno==='m'?'M':(fr.turno==='t'?'T':'E'));
+      var chipCls = fr.turno==='m'?'m':(fr.turno==='t'?'t':'g');
+
+      html += '<tr class="'+frCls+'" data-pidx="'+i+'" data-fidx="'+fi+'">';
+
+      // Primera fila de este profesional: celda de nombre con rowspan
+      if(fi===0){
+        html += '<td rowspan="'+nFranjas+'" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+(fr.turno==='m'?'#0D7A6E':(fr.turno==='t'?'#F59E0B':'#E05A5A'))+';">'+nameCellHtml+'</td>';
       }
-      if(activas.length > 0){
-        var chipsHtml = '<div class="chip-wrap">';
-        for(var ai=0;ai<activas.length;ai++){
-          var fa = activas[ai];
-          var cls = fa.turno==='m'?'m':(fa.turno==='t'?'t':'g');
-          var horOk = fa.horario && fa.horario!=='' && /[a-zA-Z\-]/.test(fa.horario);
-          var lbl = horOk ? fa.horario.replace(/\s*hs\s*$/i,'') : (fa.turno==='m'?'M':(fa.turno==='t'?'T':'E'));
-          chipsHtml += '<span class="turn-chip '+cls+'">'+lbl+'</span>';
+
+      // 6 celdas de días
+      for(var di=0;di<6;di++){
+        var activo = fr.dias && fr.dias[di];
+        if(activo){
+          html += '<td><span class="turn-chip '+chipCls+'">'+lbl+'</span></td>';
+        } else {
+          html += '<td><span class="turn-chip none">·</span></td>';
         }
-        chipsHtml += '</div>';
-        td.innerHTML = chipsHtml;
-      } else {
-        td.innerHTML = '<span class="turn-chip none"></span>';
       }
+      html += '</tr>';
     }
+  });
+  tbody.innerHTML = html;
+}
+
+// Actualiza las tablas de especialidad según config actual (franjas)
+function refreshTablasEsp(){
+  // Reconstruir cada tabla de especialidad por grupo de profesionales
+  document.querySelectorAll('table.colegas-table').forEach(function(tabla){
+    var tbody = tabla.querySelector('tbody');
+    if(!tbody) return;
+    // Recopilar los data-pidx de las filas existentes (antes de reconstruir)
+    var pidxSet = [];
+    var seen = {};
+    tbody.querySelectorAll('tr[data-pidx]').forEach(function(tr){
+      var idx = parseInt(tr.getAttribute('data-pidx'),10);
+      if(!seen[idx]){ seen[idx]=true; pidxSet.push(idx); }
+    });
+    if(pidxSet.length > 0) rebuildTbody(tbody, pidxSet);
   });
 
   // ── Actualizar vista paciente (mc-turnos) ──
