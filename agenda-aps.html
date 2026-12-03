@@ -1549,7 +1549,15 @@ function resetConfig(){
   refreshTablasEsp();
 }
 
-// Reconstruye el tbody de una tabla de especialidad
+// Siempre 4 slots fijos por profesional: M1, M2, T1, T2
+var SLOTS = [
+  {turno:'m', cls:'row-m', color:'#0D7A6E', label:'M1'},
+  {turno:'m', cls:'row-m', color:'#0D7A6E', label:'M2'},
+  {turno:'t', cls:'row-t', color:'#F59E0B', label:'T1'},
+  {turno:'t', cls:'row-t', color:'#F59E0B', label:'T2'}
+];
+
+// Reconstruye el tbody con 4 filas fijas por profesional
 function rebuildTbody(tbody, pidxList){
   if(!tbody) return;
 
@@ -1564,28 +1572,40 @@ function rebuildTbody(tbody, pidxList){
   pidxList.forEach(function(i){
     var p = PROFS_BASE[i];
     var c = cfg[i] || defaultSchedule(p,i);
-    var franjas = c.franjas || [{horario:'',turno:p.turno||'m',dias:[0,0,0,0,0,0]}];
-    var nFranjas = franjas.length;
-    var turno0 = franjas[0].turno || 'm';
-    var color0 = turno0==='m'?'#0D7A6E':(turno0==='t'?'#F59E0B':'#E05A5A');
+    // Mapear franjas a los 4 slots por turno
+    // franjas de mañana → slots 0 y 1; franjas de tarde → slots 2 y 3
+    var mFranjas = (c.franjas||[]).filter(function(f){return f.turno==='m';});
+    var tFranjas = (c.franjas||[]).filter(function(f){return f.turno==='t';});
+    var gFranjas = (c.franjas||[]).filter(function(f){return f.turno==='g';});
+    // slots[0]=M1, slots[1]=M2, slots[2]=T1, slots[3]=T2
+    var slotFranjas = [mFranjas[0]||null, mFranjas[1]||null, tFranjas[0]||null, tFranjas[1]||null];
+    // Si hay guardia, reemplaza T1
+    if(gFranjas.length) slotFranjas[2] = gFranjas[0];
+
     var nameCellHtml = nameCells[i] || '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
 
-    // Una fila por franja; la celda de nombre abarca todas con rowspan
-    for(var fi=0; fi<nFranjas; fi++){
-      var fr = franjas[fi];
-      var frCls = fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g');
-      var horOk = fr.horario && fr.horario!=='' && /[a-zA-Z\-]/.test(fr.horario);
-      var lbl = horOk ? fr.horario.replace(/\s*hs\s*$/i,'') : (fr.turno==='m'?'M':(fr.turno==='t'?'T':'E'));
-      var chipCls = fr.turno==='m'?'m':(fr.turno==='t'?'t':'g');
+    // Detectar color de barra lateral según turno predominante
+    var turno0 = p.turno||'m';
+    var color0 = turno0==='m'?'#0D7A6E':(turno0==='t'?'#F59E0B':'#E05A5A');
 
-      html += '<tr class="'+frCls+'" data-pidx="'+i+'" data-fidx="'+fi+'">';
+    for(var si=0; si<4; si++){
+      var slot = SLOTS[si];
+      var fr = slotFranjas[si];
+      var rowCls = fr ? (fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g')) : slot.cls;
 
-      if(fi===0){
-        html += '<td rowspan="'+nFranjas+'" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+color0+';">'+nameCellHtml+'</td>';
+      html += '<tr class="'+rowCls+'" data-pidx="'+i+'" data-fidx="'+si+'">';
+
+      // Celda de nombre: solo en slot 0, rowspan=4
+      if(si===0){
+        html += '<td rowspan="4" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+color0+';">'+nameCellHtml+'</td>';
       }
 
+      // 6 celdas de días
       for(var di=0;di<6;di++){
-        if(fr.dias && fr.dias[di]){
+        if(fr && fr.dias && fr.dias[di]){
+          var horOk = fr.horario && fr.horario!=='' && /[a-zA-Z\-]/.test(fr.horario);
+          var lbl = horOk ? fr.horario.replace(/\s*hs\s*$/i,'') : (fr.turno==='m'?'M':(fr.turno==='t'?'T':'E'));
+          var chipCls = fr.turno==='m'?'m':(fr.turno==='t'?'t':'g');
           html += '<td style="text-align:center;"><span class="turn-chip '+chipCls+'">'+lbl+'</span></td>';
         } else {
           html += '<td></td>';
