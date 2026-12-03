@@ -254,6 +254,32 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .puestos-home-intro h3{font-size:14px;font-weight:700;color:white;margin-bottom:2px;}
 .puestos-leyenda{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
 .puestos-lista-titulo{font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;}
+/* ── Tabla Puestos de Salud ── */
+.puestos-vista-toggle{display:flex;gap:6px;margin-bottom:14px;align-items:center;}
+.puestos-vista-btn{border:1.5px solid #e2e8f0;background:white;color:#64748b;border-radius:8px;padding:5px 13px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;}
+.puestos-vista-btn.on{background:#0D7A6E;color:white;border-color:#0D7A6E;}
+.puestos-nav-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.puestos-nav-btn{border:1.5px solid #e2e8f0;background:white;border-radius:8px;padding:4px 11px;font-size:14px;cursor:pointer;color:#475569;font-family:'DM Sans',sans-serif;}
+.puestos-nav-btn:hover{background:#f1f5f9;}
+.puestos-periodo-label{font-size:13px;font-weight:700;color:#1e293b;flex:1;}
+.puestos-tabla-wrap{overflow-x:auto;border-radius:12px;border:1.5px solid #e2e8f0;margin-top:4px;}
+.puestos-tabla{width:100%;border-collapse:collapse;min-width:520px;}
+.puestos-tabla thead th{background:#1e293b;color:white;font-size:10px;font-weight:700;padding:7px 5px;text-align:center;letter-spacing:.3px;white-space:nowrap;}
+.puestos-tabla thead th:first-child{text-align:left;padding-left:12px;min-width:130px;}
+.puestos-tabla tbody tr{border-bottom:1px solid #f1f5f9;}
+.puestos-tabla tbody tr:last-child{border-bottom:none;}
+.puestos-tabla tbody td{padding:6px 4px;text-align:center;vertical-align:middle;font-size:11px;}
+.puestos-tabla tbody td:first-child{text-align:left;padding-left:10px;}
+.pt-nombre{font-size:12px;font-weight:700;color:#1e293b;line-height:1.2;}
+.pt-frec{font-size:10px;color:#94a3b8;}
+.pt-chip{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;white-space:nowrap;}
+.pt-chip.sem{background:#DCFCE7;color:#166534;}
+.pt-chip.quin{background:#FEF3C7;color:#92400E;}
+.pt-chip.mens{background:#EDE9FE;color:#6D28D9;}
+.pt-day-chip{display:inline-block;padding:3px 6px;border-radius:6px;font-size:10px;font-weight:700;background:#0D7A6E;color:white;cursor:default;}
+.puestos-tabla tbody tr:nth-child(even){background:#fafbfc;}
+/* col de día festivo/fin de semana en tabla mensual */
+.pt-col-finde{background:#f8fafc;}
 
 /* CONFIGURACIÓN */
 .config-header-banner{background:linear-gradient(135deg,#4C1D95,#5B21B6);border-radius:16px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:14px;}
@@ -1132,6 +1158,23 @@ document.dispatchEvent(new Event('fb-ready'));
           <span class="frec-pill" style="background:#F1F5F9;color:#475569;"><span class="frec-dot" style="background:#64748b;"></span>Mensual</span>
         </div>
         <div class="puestos-lista-titulo">9 puestos registrados — tocá uno para ver el detalle</div>
+        <!-- Controles de vista -->
+        <div class="puestos-vista-toggle">
+          <button class="puestos-vista-btn on" id="btn-vista-semana" onclick="setPuestosVista('semana')">📅 Semanal</button>
+          <button class="puestos-vista-btn" id="btn-vista-mes" onclick="setPuestosVista('mes')">🗓 Mensual</button>
+        </div>
+        <div class="puestos-nav-row">
+          <button class="puestos-nav-btn" onclick="navPuestos(-1)">‹</button>
+          <div class="puestos-periodo-label" id="puestos-periodo-label">Cargando…</div>
+          <button class="puestos-nav-btn" onclick="navPuestos(1)">›</button>
+          <button class="puestos-nav-btn" onclick="navPuestosHoy()" style="font-size:11px;padding:4px 9px;">Hoy</button>
+        </div>
+        <div class="puestos-tabla-wrap">
+          <table class="puestos-tabla" id="puestos-tabla-main">
+            <thead id="puestos-tabla-head"></thead>
+            <tbody id="puestos-tabla-body"></tbody>
+          </table>
+        </div>
       </div>
       <div class="puesto-detail-panel" id="detalle-tipal" style="display:none;">
       <div class="puesto-det-banner" style="background:linear-gradient(135deg,#78350F,#92400E);">
@@ -1614,6 +1657,7 @@ function resetConfig(){
   if(window._fbReady) window._fbDeleteAgendaCfg().catch(function(){});
   buildConfigTable();
   refreshTablasEsp();
+  renderTablaPuestos();
 }
 
 // Siempre 4 slots fijos por profesional: M1, M2, T1, T2
@@ -1880,7 +1924,7 @@ function showProf(id,clickedEl){
     document.querySelectorAll('.esp-prof-panel').forEach(function(p){p.style.display='none';});
     document.querySelectorAll('.esp-link').forEach(function(l){l.classList.remove('on');});
   }
-  if(id==='puestos') showPuestosHome(null);
+  if(id==='puestos'){showPuestosHome(null);renderTablaPuestos();}
   if(id==='config') buildConfigTable();
   if(id==='config-puestos') buildConfigPuestosTable();
 }
@@ -2007,6 +2051,7 @@ function guardarConfigPuestos(){
   ok.style.display='block';
   setTimeout(function(){ok.style.display='none';},2500);
   refreshMetaDias();
+  renderTablaPuestos();
 }
 function resetConfigPuestos(){
   if(!confirm('¿Restaurar a valores vacíos?'))return;
@@ -2014,6 +2059,7 @@ function resetConfigPuestos(){
   try{localStorage.removeItem('agenda_puestos_v2');}catch(e){}
   buildConfigPuestosTable();
   refreshMetaDias();
+  renderTablaPuestos();
 }
 function refreshMetaDias(){
   PUESTOS_BASE.forEach(function(p){
@@ -2023,6 +2069,167 @@ function refreshMetaDias(){
     var dias=(c.dias||[]).map(function(d,i){return d?DIAS_LABEL[i]:null;}).filter(Boolean);
     el.textContent=dias.length?dias.join(', '):p.diasBase;
   });
+}
+
+// ══════════════════════════════════════════════════════
+//  TABLA PUESTOS DE SALUD — Vista Semanal / Mensual
+// ══════════════════════════════════════════════════════
+var _puestosVista = 'semana'; // 'semana' | 'mes'
+var _puestosOffset = 0;       // semanas o meses desde hoy
+
+function setPuestosVista(v){
+  _puestosVista = v;
+  _puestosOffset = 0;
+  document.getElementById('btn-vista-semana').classList.toggle('on', v==='semana');
+  document.getElementById('btn-vista-mes').classList.toggle('on', v==='mes');
+  renderTablaPuestos();
+}
+
+function navPuestos(dir){
+  _puestosOffset += dir;
+  renderTablaPuestos();
+}
+
+function navPuestosHoy(){
+  _puestosOffset = 0;
+  renderTablaPuestos();
+}
+
+// Devuelve el lunes de la semana que contiene `d`
+function lunesDe(d){
+  var t = new Date(d);
+  var dw = t.getDay();
+  t.setDate(t.getDate() - (dw===0 ? 6 : dw-1));
+  t.setHours(0,0,0,0);
+  return t;
+}
+
+// Formato "3 dic" / "3 dic 2026"
+function fmtDia(d, mostrarAnio){
+  var meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var s = d.getDate()+' '+meses[d.getMonth()];
+  if(mostrarAnio) s += ' '+d.getFullYear();
+  return s;
+}
+
+// Nombre corto del día
+var DIAS_CORTO = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+// Devuelve array de {date, label, finde} para la semana actual (offset semanas)
+function diasDeSemana(){
+  var hoy = new Date();
+  var lunes = lunesDe(hoy);
+  lunes.setDate(lunes.getDate() + _puestosOffset * 7);
+  var dias = [];
+  for(var i=0;i<6;i++){
+    var d = new Date(lunes);
+    d.setDate(d.getDate()+i);
+    dias.push({date:d, label:DIAS_CORTO[d.getDay()]+' '+d.getDate(), finde:false});
+  }
+  return dias;
+}
+
+// Devuelve array de días del mes (offset meses desde hoy)
+function diasDelMes(){
+  var hoy = new Date();
+  var anio = hoy.getFullYear();
+  var mes = hoy.getMonth() + _puestosOffset;
+  // normalizar
+  while(mes<0){mes+=12;anio--;}
+  while(mes>11){mes-=12;anio++;}
+  var ultimo = new Date(anio, mes+1, 0).getDate();
+  var dias = [];
+  for(var d=1;d<=ultimo;d++){
+    var fecha = new Date(anio,mes,d);
+    var dw = fecha.getDay();
+    var finde = (dw===0||dw===6);
+    dias.push({date:fecha, label:DIAS_CORTO[dw]+' '+d, finde:finde, dw:dw});
+  }
+  return dias;
+}
+
+// Si un puesto atiende en la fecha `fecha` (Date)
+function puestoAtiendeEn(pid, fecha){
+  var c = cfgPuestos[pid] || {dias:[0,0,0,0,0,0]};
+  var dias = c.dias || [0,0,0,0,0,0];
+  var dw = fecha.getDay();
+  // Mapeo: dias[0]=Lun … dias[5]=Sáb  (igual que DIAS_LABEL)
+  var idx = dw===0 ? -1 : dw-1;
+  if(idx<0||idx>5) return false;
+  if(!dias[idx]) return false;
+  // Si es mensual o quincenal, verificar ocurrencia
+  var pb = PUESTOS_BASE.find(function(p){return p.id===pid;});
+  if(!pb) return false;
+  if(pb.frec==='Semanal') return true;
+  // Para quincenal/mensual: calcular N-ésima ocurrencia del día en el mes
+  var diaMes = fecha.getDate();
+  var ocurrencia = Math.ceil(diaMes/7); // 1=1.°, 2=2.°, 3=3.°, 4=4.°
+  if(pb.frec==='Mensual'){
+    // Regla: diasBase contiene "1.°", "2.°", "3.°" o "4.°"
+    var match = pb.diasBase.match(/(\d)\.\°/);
+    if(!match) return true; // sin restricción → siempre
+    return parseInt(match[1])===ocurrencia;
+  }
+  if(pb.frec==='Quincenal'){
+    // "1.° y 3.°" o "2.° y 4.°"
+    var matches = pb.diasBase.match(/\d/g);
+    if(!matches) return true;
+    return matches.map(Number).indexOf(ocurrencia)>=0;
+  }
+  return true;
+}
+
+function renderTablaPuestos(){
+  var head = document.getElementById('puestos-tabla-head');
+  var body = document.getElementById('puestos-tabla-body');
+  var label = document.getElementById('puestos-periodo-label');
+  if(!head||!body||!label) return;
+
+  var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var dias;
+  if(_puestosVista==='semana'){
+    dias = diasDeSemana();
+    var ini = dias[0].date, fin = dias[dias.length-1].date;
+    var anioDistinto = ini.getFullYear()!==fin.getFullYear();
+    label.textContent = fmtDia(ini,anioDistinto)+' – '+fmtDia(fin,true);
+  } else {
+    dias = diasDelMes();
+    var hoy2=new Date(), anio2=hoy2.getFullYear(), mes2=hoy2.getMonth()+_puestosOffset;
+    while(mes2<0){mes2+=12;anio2--;}while(mes2>11){mes2-=12;anio2++;}
+    label.textContent = meses[mes2]+' '+anio2;
+  }
+
+  // ── CABECERA ──
+  var thHtml = '<tr><th>Puesto</th>';
+  dias.forEach(function(d){
+    thHtml += '<th'+(d.finde?' class="pt-col-finde"':'')+'>'+d.label+'</th>';
+  });
+  thHtml += '</tr>';
+  head.innerHTML = thHtml;
+
+  // ── CUERPO ──
+  var frecColor={Semanal:'sem',Quincenal:'quin',Mensual:'mens'};
+  var tbHtml='';
+  PUESTOS_BASE.forEach(function(p){
+    var c = cfgPuestos[p.id]||{dias:[0,0,0,0,0,0],profesionales:[]};
+    var profs = (c.profesionales||[]).filter(function(pr){return pr.nombre&&pr.nombre.trim();});
+    var profStr = profs.length ? profs.map(function(pr){return pr.nombre;}).join(', ') : '';
+    var profHorario = profs.length && profs[0].horario ? profs[0].horario : '';
+    tbHtml += '<tr><td><div class="pt-nombre">'+p.nombre+'</div>'
+      +'<div class="pt-frec"><span class="pt-chip '+frecColor[p.frec]+'">'+p.frec+'</span>'
+      +(profStr?' · '+profStr:'')+'</div></td>';
+    dias.forEach(function(d){
+      var atiende = puestoAtiendeEn(p.id, d.date);
+      if(atiende){
+        var lbl = profHorario || '✓';
+        tbHtml += '<td'+(d.finde?' class="pt-col-finde"':'')+' style="text-align:center;"><span class="pt-day-chip">'+lbl+'</span></td>';
+      } else {
+        tbHtml += '<td'+(d.finde?' class="pt-col-finde"':'')+' style="color:#cbd5e1;font-size:11px;text-align:center;">–</td>';
+      }
+    });
+    tbHtml += '</tr>';
+  });
+  body.innerHTML=tbHtml;
 }
 
 function agregarMedicoEventual(){
@@ -2050,6 +2257,7 @@ document.querySelectorAll('tr[data-pidx]').forEach(function(tr){
 });
 refreshTablasEsp();
 refreshMetaDias();
+renderTablaPuestos();
 
 // ── Reloj de la barra de estado del mock ──
 function actualizarMockTime(){
