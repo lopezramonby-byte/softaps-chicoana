@@ -1557,16 +1557,24 @@ var SLOTS = [
   {turno:'t', cls:'row-t', color:'#F59E0B', label:'T2'}
 ];
 
-// Reconstruye el tbody con 4 filas fijas por profesional
+// Caché de innerHTML de las celdas de nombre (con avatar/foto) — se llena UNA VEZ al arrancar
+var PROF_NAME_CACHE = {};
+function initProfNameCache(){
+  document.querySelectorAll('tr[data-pidx] td.td-name-cell').forEach(function(td){
+    var tr = td.closest('tr');
+    if(tr){
+      var idx = parseInt(tr.getAttribute('data-pidx'), 10);
+      if(!(idx in PROF_NAME_CACHE)) PROF_NAME_CACHE[idx] = td.innerHTML;
+    }
+  });
+}
+
+// Reconstruye el tbody con filas por profesional (una por franja activa)
 function rebuildTbody(tbody, pidxList){
   if(!tbody) return;
 
-  // Guardar htmls de celda nombre ANTES de reconstruir
-  var nameCells = {};
-  pidxList.forEach(function(i){
-    var trOld = document.querySelector('tr[data-pidx="'+i+'"]');
-    nameCells[i] = trOld ? trOld.querySelector('td:first-child').innerHTML : null;
-  });
+  // Usar caché de avatares (cargada al inicio, antes de cualquier reconstrucción)
+  var avatarHtml = PROF_NAME_CACHE;
 
   var html = '';
   pidxList.forEach(function(i){
@@ -1582,7 +1590,8 @@ function rebuildTbody(tbody, pidxList){
     // Si hay guardia, reemplaza T1
     if(gFranjas.length) slotFranjas[2] = gFranjas[0];
 
-    var nameCellHtml = nameCells[i] || '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
+    // Construir celda de nombre directo desde PROFS_BASE (evita bugs del DOM con rowspan)
+    var nameCellHtml = avatarHtml[i] || '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
 
     // Detectar color de barra lateral según turno predominante
     var turno0 = p.turno||'m';
@@ -1934,7 +1943,8 @@ function agregarMedicoEventual(){
   document.getElementById('eventual-turno').value='';
 }
 
-// Init
+// Init — primero cachear avatares del HTML estático, luego reconstruir
+initProfNameCache();
 refreshTablasEsp();
 
 // ── Reloj de la barra de estado del mock ──
