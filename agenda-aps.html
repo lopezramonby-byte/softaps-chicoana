@@ -1552,7 +1552,8 @@ function resetConfig(){
 // Reconstruye el tbody de una tabla de especialidad con filas alineadas por franja
 function rebuildTbody(tbody, pidxList){
   if(!tbody) return;
-  // Determinar cuántas franjas tiene el profesional con más franjas
+
+  // Determinar maxFranjas: el máximo de franjas de cualquier profesional
   var maxFranjas = 1;
   pidxList.forEach(function(i){
     var c = cfg[i] || defaultSchedule(PROFS_BASE[i],i);
@@ -1560,41 +1561,43 @@ function rebuildTbody(tbody, pidxList){
     if(n > maxFranjas) maxFranjas = n;
   });
 
+  // Guardar htmls de celda nombre ANTES de reconstruir (el querySelector aún ve el DOM viejo)
+  var nameCells = {};
+  pidxList.forEach(function(i){
+    var trOld = document.querySelector('tr[data-pidx="'+i+'"]');
+    nameCells[i] = trOld ? trOld.querySelector('td:first-child').innerHTML : null;
+  });
+
   var html = '';
   pidxList.forEach(function(i){
     var p = PROFS_BASE[i];
     var c = cfg[i] || defaultSchedule(p,i);
     var franjas = c.franjas || [{horario:'',turno:p.turno||'m',dias:[0,0,0,0,0,0]}];
-    var rowCls = franjas[0].turno==='m'?'row-m':(franjas[0].turno==='t'?'row-t':'row-g');
+    var turno0 = franjas[0].turno || 'm';
+    var color0 = turno0==='m'?'#0D7A6E':(turno0==='t'?'#F59E0B':'#E05A5A');
+    var nameCellHtml = nameCells[i] || '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
 
-    // Celda de nombre con rowspan = número de franjas de este profesional
-    var nFranjas = franjas.length;
-    // Construir HTML del avatar + nombre
-    var trOld = document.querySelector('tr[data-pidx="'+i+'"]');
-    var nameCellHtml = trOld ? trOld.querySelector('td:first-child').innerHTML
-      : '<div class="col-name-cell"><div class="col-name">'+p.nombre+'</div></div>';
-
-    for(var fi=0; fi<nFranjas; fi++){
-      var fr = franjas[fi];
-      var frCls = fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g');
-      var horOk = fr.horario && fr.horario!=='' && /[a-zA-Z\-]/.test(fr.horario);
-      var lbl = horOk ? fr.horario.replace(/\s*hs\s*$/i,'') : (fr.turno==='m'?'M':(fr.turno==='t'?'T':'E'));
-      var chipCls = fr.turno==='m'?'m':(fr.turno==='t'?'t':'g');
+    // Generar exactamente maxFranjas filas para cada profesional
+    for(var fi=0; fi<maxFranjas; fi++){
+      var fr = franjas[fi] || null;  // null si este prof tiene menos franjas
+      var frCls = fr ? (fr.turno==='m'?'row-m':(fr.turno==='t'?'row-t':'row-g')) : 'row-m';
 
       html += '<tr class="'+frCls+'" data-pidx="'+i+'" data-fidx="'+fi+'">';
 
-      // Primera fila de este profesional: celda de nombre con rowspan
+      // Celda de nombre: solo en la primera fila, con rowspan=maxFranjas
       if(fi===0){
-        html += '<td rowspan="'+nFranjas+'" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+(fr.turno==='m'?'#0D7A6E':(fr.turno==='t'?'#F59E0B':'#E05A5A'))+';">'+nameCellHtml+'</td>';
+        html += '<td rowspan="'+maxFranjas+'" class="td-name-cell" style="vertical-align:middle;border-left:5px solid '+color0+';">'+nameCellHtml+'</td>';
       }
 
       // 6 celdas de días
       for(var di=0;di<6;di++){
-        var activo = fr.dias && fr.dias[di];
-        if(activo){
+        if(fr && fr.dias && fr.dias[di]){
+          var horOk = fr.horario && fr.horario!=='' && /[a-zA-Z\-]/.test(fr.horario);
+          var lbl = horOk ? fr.horario.replace(/\s*hs\s*$/i,'') : (fr.turno==='m'?'M':(fr.turno==='t'?'T':'E'));
+          var chipCls = fr.turno==='m'?'m':(fr.turno==='t'?'t':'g');
           html += '<td><span class="turn-chip '+chipCls+'">'+lbl+'</span></td>';
         } else {
-          html += '<td><span class="turn-chip none">·</span></td>';
+          html += '<td><span class="turn-chip none"></span></td>';
         }
       }
       html += '</tr>';
