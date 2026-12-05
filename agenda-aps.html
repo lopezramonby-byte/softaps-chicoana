@@ -1707,7 +1707,7 @@ function showProf(id,clickedEl){
   if(id==='puestos'){showPuestosHome(null);renderTablaPuestos();}
   if(id==='config') buildConfigTable();
   if(id==='config-puestos') buildConfigPuestosTable();
-    renderMedgenPuestos();
+  if(id==='medicgeneral') renderMedgenPuestos();
 }
 function showPuestosHome(el){
   document.getElementById('puestos-home-view').style.display='block';
@@ -2344,6 +2344,9 @@ if('serviceWorker' in navigator){
 if(sessionStorage.getItem('prof_auth')==='1'){
   document.getElementById('login-overlay').style.display='none';
 }
+
+// Render inicial de la vista paciente (puestos sanitarios)
+if(typeof renderMedgenPuestos==='function') renderMedgenPuestos();
 </script>
 </body>
 </html>
