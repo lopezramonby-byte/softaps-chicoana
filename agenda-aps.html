@@ -1651,6 +1651,7 @@ function goEsp(id,tile){
   document.querySelectorAll('.esp-panel').forEach(function(p){p.style.display='none';});
   var panel=document.getElementById('panel-'+id);
   if(panel) panel.style.display='block';
+  if(id==='medicgeneral' && typeof renderMedgenPuestos==='function') renderMedgenPuestos();
 }
 function closeEsp(){
   document.getElementById('esp-detail').style.display='none';
