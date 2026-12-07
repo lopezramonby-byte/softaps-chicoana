@@ -203,7 +203,7 @@ body{font-family:DM Sans,sans-serif;background:#0f172a;min-height:100vh;display:
 .frec-dot-s{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
 .prof-main{flex:1;overflow:hidden;}
 .prof-panel{display:none;height:620px;padding:24px;overflow-y:auto;}
-.prof-panel.show{display:block;}
+.prof-panel.show{display:block;flex:1;min-width:0;}
 .equipo-home{display:flex;flex-direction:column;align-items:center;justify-content:center;height:400px;gap:12px;}
 .equipo-home h3{font-family:'Fraunces',serif;font-size:20px;color:#1e293b;}
 .equipo-home p{font-size:12px;color:#64748b;text-align:center;max-width:260px;}
@@ -2326,7 +2326,7 @@ setInterval(actualizarMockTime, 30000);
 // ── PWA: service worker (cache-first, offline OK) ──────────────
 if('serviceWorker' in navigator){
   var swCode=[
-    "const CACHE='consultorios-hv-v1';",
+    "const CACHE='consultorios-hv-v2';",
     "const ME=self.location.href.replace('/sw-consultorios.js','').replace(/\\?.*$/,'');",
     "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll([ME])));});",
     "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});",
