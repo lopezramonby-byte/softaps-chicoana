@@ -1384,6 +1384,8 @@ function renderFranjasProf(profIdx){
 }
 function buildConfigTable(){
   var tbody = document.getElementById('config-tbody');
+  console.log('[CONFIG] buildConfigTable llamado. tbody=', tbody, 'PROFS_BASE.length=', PROFS_BASE.length);
+  if(!tbody){ console.error('[CONFIG] ERROR: config-tbody no encontrado!'); return; }
   var rows = '';
   PROFS_BASE.forEach(function(p,i){
     rows += '<tr>'
@@ -1392,6 +1394,9 @@ function buildConfigTable(){
       +'</tr>';
   });
   tbody.innerHTML = rows;
+  console.log('[CONFIG] buildConfigTable completado. Filas generadas:', PROFS_BASE.length);
+  var panel = document.getElementById('pprof-config');
+  console.log('[CONFIG] panel pprof-config:', panel, 'classList:', panel ? panel.className : 'null');
 }
 function addFranja(profIdx){
   if(!cfg[profIdx]) cfg[profIdx]=defaultSchedule(PROFS_BASE[profIdx],profIdx);
