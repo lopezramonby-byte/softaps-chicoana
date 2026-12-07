@@ -1683,11 +1683,12 @@ function selectEspProf(id,el){
   document.querySelectorAll('.prof-nav-item')[0].classList.add('on');
 }
 function showProf(id,clickedEl){
-  // cerrar sidebar en móvil al seleccionar
-  if(window.innerWidth<=600){
+  // cerrar sidebar en móvil al seleccionar (siempre, no sólo si estaba abierto)
+  if(window.innerWidth<=768){
     var sb=document.getElementById('prof-sidebar');
     var btn=document.getElementById('sb-toggle');
-    if(sb&&!sb.classList.contains('collapsed')){sb.classList.add('collapsed');if(btn){btn.classList.remove('shifted');btn.textContent='☰';}}
+    if(sb){sb.classList.add('collapsed');}
+    if(btn){btn.classList.remove('shifted');btn.textContent='☰';}
   }
   document.querySelectorAll('.prof-panel').forEach(function(p){p.classList.remove('show');});
   document.getElementById('pprof-'+id).classList.add('show');
